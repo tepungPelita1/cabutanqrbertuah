@@ -1,0 +1,19 @@
+{
+  "name": "qr-bertuah",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cabutan QR Bertuah — Majlis Setempayan Kasih (live admin + penonton)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/alfa-slab-one": "^5.3.0",
+    "@fontsource/anton": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
+    "three": "^0.170.0",
+    "wrangler": "^4.170.0"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars
+.claude/
+
+# original QR sheets, split images and design references (kept local)
+*.jpeg
+QR 90/
+referenxe web/
