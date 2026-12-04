@@ -1,8 +1,8 @@
 // Small Web Audio sounds, synthesised (no audio files). Silent until the first click unlocks audio.
 let ctx = null;
-addEventListener('pointerdown', () => {
-  try { ctx = ctx || new AudioContext(); ctx.resume(); } catch (e) { ctx = null; }
-}, { capture: true });
+const unlock = () => { try { ctx = ctx || new AudioContext(); ctx.resume(); } catch (e) { ctx = null; } };
+addEventListener('pointerdown', unlock, { capture: true });
+addEventListener('keydown', unlock, { capture: true });
 
 function noiseBuffer(sec) {
   const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * sec), ctx.sampleRate);
