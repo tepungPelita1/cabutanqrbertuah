@@ -12,6 +12,9 @@ export const CONFIG = {
   time: '7.30 – 11.00 malam',
   date: 'Sabtu, 6 Disember 2026',
   drawUrl: 'https://qrbertuah.ajamlab.my',
+  // Live leaderboard of the best-video vote (needs internet). The admin key is never kept here:
+  // log in once on the live page (⚙ → Masuk admin) and this browser remembers it.
+  voteUrl: 'https://qrbertuah.ajamlab.my/undian/live',
   cats: {
     kumpulan: { name: 'Kategori Kumpulan', items: ['Video Keluarga Terbaik', 'Pakaian Keluarga Bertema Terbaik'] },
     individu: { name: 'Kategori Individu', items: ['Terpaling Mengikut Tema', 'Terpaling Sporting', 'Terpaling Lawak', 'Terpaling Havoc'] },
@@ -24,6 +27,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#d71f30"/></svg>';
 const BURST = '<svg class="burst" viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="' + Array.from({ length: 24 }, (_, i) => { const r = i % 2 ? 32 : 48, a = i / 24 * 6.283; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ') + '" fill="#f6a623" stroke="#fff6e6" stroke-width="4"/><path d="M0-18l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#d71f30"/></svg>';
 const PLAY = '<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#fff6e6" stroke="#d71f30" stroke-width="3"/><path d="M22 17v20l16-10z" fill="#d71f30"/></svg>';
+const VOTE_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="4" y="13" width="4" height="7" fill="currentColor"/><rect x="10" y="8" width="4" height="12" fill="currentColor"/><rect x="16" y="4" width="4" height="16" fill="currentColor"/></svg>';
 const THUMB = [['#4fa8c2', '#a9dfe2'], ['#f6a623', '#ffd36b'], ['#d71f30', '#f4a08a'], ['#2a6fa3', '#4fa8c2']];
 
 function fillText() {
@@ -90,7 +94,10 @@ export function initUI({ onOverlay = () => {}, reducedMotion = false } = {}) {
       view.innerHTML = '<div class="panel reveal">' + BURST + '<p class="kick" style="margin:0">' + esc(c.name) + '</p><h2 class="big">' + esc(c.items[s.i]) + '</h2></div>';
       drumroll(350); ting(); burst();
     } else if (s.v === 'video') {
-      view.innerHTML = '<div class="panel"><p class="kick">Tayangan Video Keluarga</p><div id="vbox"></div></div>';
+      view.innerHTML = '<div class="panel"><p class="kick">Tayangan Video Keluarga</p><div id="vbox"></div>' +
+        '<div class="votego"><button class="chip" type="button" id="goVote">' + VOTE_ICON + '<span>Live Undian Video Terbaik</span><span aria-hidden="true">→</span></button></div></div>';
+      // Same window (kiosk has no tabs): the live page shows a "Backdrop" button that brings us back here.
+      $('goVote').addEventListener('click', () => { location.href = CONFIG.voteUrl + '?back=' + encodeURIComponent(location.origin + '/#video'); });
       const draw = () => {
         const box = $('vbox'); if (!box || stack[stack.length - 1] !== s) return;
         if (serverDown) {
@@ -149,6 +156,8 @@ export function initUI({ onOverlay = () => {}, reducedMotion = false } = {}) {
     const cat = e.target.closest('.cat'); if (cat && top.v === 'list') { push({ v: 'reveal', k: top.k, i: +cat.dataset.i }); return; }
     const vid = e.target.closest('.vid'); if (vid && top.v === 'video') push({ v: 'play', i: +vid.dataset.i });
   });
+  // Coming back from the live vote page (…/#video): reopen the video list.
+  if (location.hash === '#video') { history.replaceState(null, '', location.pathname); openSlot(1); }
   $('back').addEventListener('click', pop);
   $('home').addEventListener('click', home);
   $('fs').addEventListener('click', toggleFs);

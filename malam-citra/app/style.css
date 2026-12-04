@@ -79,6 +79,10 @@ h1 .b{font-size:clamp(64px,10.5vw,196px);letter-spacing:.02em}
 @keyframes pop{from{transform:scale(.3) rotate(-6deg);opacity:0}}
 @keyframes wob{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg) scale(1.02)}}
 .burst{width:clamp(80px,9vw,140px);animation:pop .7s .1s cubic-bezier(.2,1.6,.4,1) both}
+.votego{display:flex;justify-content:center;margin-top:clamp(26px,4vh,40px)}
+.votego .chip{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:10px 26px;font:clamp(16px,1.5vw,22px)/1.1 "Alfa Slab One",serif;background:var(--red);color:var(--paper2);box-shadow:5px 6px 0 var(--redd);transform:rotate(-1deg)}
+.votego .chip:hover,.votego .chip:focus-visible{background:var(--redd);color:var(--paper2);transform:rotate(0) translateY(-3px)}
+.votego .chip:focus-visible{box-shadow:5px 6px 0 var(--redd),0 0 0 6px var(--sea2)}
 .vids{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));text-align:left}
 .vid{border:2px dashed var(--red);outline:5px solid var(--paper2);padding:0;background:var(--paper2);box-shadow:6px 7px 0 var(--red);cursor:pointer;transition:transform .2s}
 .vid:nth-child(odd){transform:rotate(-1.5deg)}
