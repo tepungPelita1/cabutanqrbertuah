@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anugerah Malam Citra</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="stage">
+  <canvas id="stage3d" class="scene3d" aria-hidden="true"></canvas>
+  <svg class="scene" id="svgScene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="sg" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f29a1f"/></radialGradient>
+      <g id="leaf"><path d="M0 0C80-30 190-20 300 30C190 10 90 20 0 0z" fill="#2f8a5a"/><path d="M0 0C90 5 200 15 300 30" stroke="#1d6b42" stroke-width="4" fill="none"/><path d="M40-8l-8 30M80-14l-6 36M120-16l-2 40M160-14l2 40M200-8l4 38M240 4l6 30" stroke="#5fb67e" stroke-width="5"/></g>
+      <g id="cloud"><path d="M0 40a30 30 0 0130-30 40 40 0 0175-5 30 30 0 0145 35z" fill="#fff" stroke="#e6cdb3" stroke-width="3"/></g>
+      <g id="fish"><path d="M0 0c30-28 80-26 100 0-20 26-70 28-100 0z" fill="currentColor" stroke="#fff6e6" stroke-width="5"/><path d="M-4 0l-30-22v44z" fill="currentColor" stroke="#fff6e6" stroke-width="5"/><circle cx="70" cy="-4" r="9" fill="#fff"/><circle cx="72" cy="-4" r="4" fill="#3a1a12"/></g>
+      <g id="spk"><path d="M0-22Q0 0 22 0Q0 0 0 22Q0 0-22 0Q0 0 0-22z" fill="#f6c94e"/></g>
+    </defs>
+    <!-- fairy lights -->
+        <g id="bulbs"></g>
+    <!-- sun -->
+    <g transform="translate(150 190)">
+      <g class="spin" id="rays"></g>
+      <circle r="130" fill="url(#sg)"/>
+      <rect x="-140" y="60" width="280" height="12" fill="#fbe8cc"/><rect x="-140" y="86" width="280" height="12" fill="#fbe8cc"/><rect x="-140" y="110" width="280" height="40" fill="#fbe8cc"/>
+    </g>
+    <g class="drift"><use href="#cloud" x="390" y="70"/><use href="#cloud" x="1150" y="120" transform="translate(1150 120) scale(1.3) translate(-1150 -120)"/></g>
+    <g transform="translate(0 560)"><g class="sway"><use href="#leaf" transform="rotate(-25)"/><use href="#leaf" transform="rotate(-5) scale(.9)"/><use href="#leaf" transform="rotate(15) scale(.8)"/></g></g>
+    <g transform="translate(1600 40) scale(-1 1)"><g class="sway"><use href="#leaf" transform="rotate(10)"/><use href="#leaf" transform="rotate(30) scale(.85)"/><use href="#leaf" transform="rotate(50) scale(.75)"/></g></g>
+    <use href="#spk" x="1240" y="270"/><use href="#spk" x="1300" y="330" transform="translate(1300 330) scale(.6) translate(-1300 -330)"/><use href="#spk" x="300" y="560" transform="translate(300 560) scale(.8) translate(-300 -560)"/>
+    <!-- sea -->
+    <g transform="translate(0 720)">
+      <g class="wave" style="animation-duration:28s"><path d="M0 20Q100-15 200 20T400 20T600 20T800 20T1000 20T1200 20T1400 20T1600 20T1800 20T2000 20T2200 20T2400 20T2600 20T2800 20T3000 20T3200 20V200H0z" fill="#a9dfe2"/></g>
+      <g class="wave" style="animation-duration:20s"><path d="M0 60Q120 25 240 60T480 60T720 60T960 60T1200 60T1440 60T1680 60T1920 60T2160 60T2400 60T2640 60T2880 60T3120 60T3360 60V200H0z" fill="#4fa8c2"/><path d="M0 80Q120 45 240 80T480 80T720 80T960 80T1200 80T1440 80T1680 80T1920 80T2160 80T2400 80T2640 80T2880 80T3120 80T3360 80" fill="none" stroke="#fff6e6" stroke-width="3" stroke-dasharray="14 12"/></g>
+      <g class="wave" style="animation-duration:14s"><path d="M0 120Q160 90 320 120T640 120T960 120T1280 120T1600 120T1920 120T2240 120T2560 120T2880 120T3200 120V200H0z" fill="#2a6fa3"/></g>
+    </g>
+    <g class="bob" style="color:#d71f30"><use href="#fish" x="520" y="800"/></g>
+    <g class="bob" style="color:#f08a24;animation-delay:-1s"><use href="#fish" x="880" y="830" transform="translate(880 830) scale(.7) translate(-880 -830)"/></g>
+    <g class="bob" style="color:#d71f30;animation-delay:-2s"><use href="#fish" x="1380" y="790" transform="translate(1380 790) scale(.8) translate(-1380 -790)"/></g>
+    <g transform="translate(1180 800)"><g class="bob" style="animation-delay:-.5s"><circle r="52" fill="none" stroke="#fff" stroke-width="28"/><circle r="52" fill="none" stroke="#d71f30" stroke-width="28" stroke-dasharray="40.8 40.8"/></g></g>
+    <path d="M1530 760l18 42 46 2-36 28 14 44-42-26-40 26 14-44-36-28 46-2z" fill="#f08a24" stroke="#fff6e6" stroke-width="5"/>
+    <path d="M60 860a60 60 0 01120 0z" fill="#f4a08a" stroke="#fff6e6" stroke-width="5"/>
+  </svg>
+  <canvas class="fx" id="fx"></canvas>
+  <div class="tools"><button class="chip" id="fs" type="button">Skrin penuh</button></div>
+
+  <main>
+    <div class="badge">
+      <svg viewBox="-100 -100 200 200" aria-hidden="true"><polygon id="star" fill="#d71f30" stroke="#fff6e6" stroke-width="6"/><circle r="70" fill="none" stroke="#fff6e6" stroke-width="2" stroke-dasharray="3 6"/></svg>
+      <p><span class="k">MALAM</span><span class="d" id="cBadgeDay">SABTU</span><span class="m" id="cBadgeTime">7.30 malam</span></p>
+    </div>
+    <div class="title">
+      <h1><span class="a">Anugerah Malam</span><span class="b">Citra</span></h1>
+      <div class="ribbon" id="cRibbon">Hari Keluarga Selamat Legend 2026</div>
+    </div>
+    <div class="card">
+      <span class="tag">TEMPAT</span>
+      <h2 id="cPlace">Pentas Utama</h2><p id="cPlace2">Dewan Kg Sayang Resort, Sedili</p>
+      <hr>
+      <span class="tag">MASA</span>
+      <h2 id="cTime">7.30 – 11.00 malam</h2><p id="cDate">Sabtu, 6 Disember 2026</p>
+    </div>
+    <nav class="slots" aria-label="Aktiviti malam">
+      <button class="slot" type="button" data-go="video">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="12" width="38" height="28" rx="3" fill="#d71f30"/><path d="M5 12l6-7h7l-6 7zm13 0l6-7h7l-6 7zm13 0l6-7h6v7z" fill="#3a1a12"/><path d="M20 19v14l11-7z" fill="#fff6e6"/></svg>
+        <b>Tayangan Video</b><small>Video setiap keluarga</small>
+      </button>
+      <button class="slot" type="button" data-go="kumpulan">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10a10 10 0 01-20 0z" fill="#f6a623"/><path d="M14 9H7v4a8 8 0 008 8M34 9h7v4a8 8 0 01-8 8" fill="none" stroke="#f6a623" stroke-width="3"/><rect x="21" y="25" width="6" height="9" fill="#c77a10"/><rect x="13" y="34" width="22" height="8" fill="#d71f30"/></svg>
+        <b>Kategori Kumpulan</b><small>2 anugerah</small>
+      </button>
+      <button class="slot" type="button" data-go="individu">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36L4 14l11 9 9-15 9 15 11-9-2 22z" fill="#f6a623" stroke="#c77a10" stroke-width="1.5"/><rect x="6" y="36" width="36" height="6" fill="#d71f30"/><circle cx="24" cy="27" r="3.5" fill="#d71f30"/><circle cx="14" cy="30" r="2.5" fill="#4fa8c2"/><circle cx="34" cy="30" r="2.5" fill="#4fa8c2"/></svg>
+        <b>Kategori Individu</b><small>4 anugerah</small>
+      </button>
+      <a class="slot" id="slotDraw" href="https://qrbertuah.ajamlab.my" target="_blank" rel="noopener">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="20" width="34" height="22" fill="#d71f30"/><rect x="5" y="14" width="38" height="8" fill="#e8434f"/><rect x="21" y="14" width="6" height="28" fill="#f6a623"/><path d="M24 14c-4-8-13-8-11-2 1 3 7 2 11 2zm0 0c4-8 13-8 11-2-1 3-7 2-11 2z" fill="none" stroke="#f6a623" stroke-width="3"/></svg>
+        <b>Cabutan Bertuah</b><small>Buka qrbertuah.ajamlab.my</small>
+      </a>
+    </nav>
+  </main>
+</div>
+
+<div class="layer" id="layer" role="dialog" aria-modal="true" aria-label="Paparan aktiviti">
+  <div class="bar"><button class="chip" id="back" type="button">← Kembali</button><button class="chip" id="home" type="button">Utama</button></div>
+  <div id="view"></div>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

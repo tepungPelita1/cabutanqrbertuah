@@ -7,3 +7,7 @@ node_modules/
 *.jpeg
 QR 90/
 referenxe web/
+
+# malam-citra: family videos stay on this laptop only
+malam-citra/videos/*
+!malam-citra/videos/BACA SAYA.txt
