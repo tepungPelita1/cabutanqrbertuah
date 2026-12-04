@@ -4,7 +4,13 @@
 // The admin (same ADMIN_KEY secret as the cabutan) can open/close voting, hide the results and reset.
 import { DurableObject } from "cloudflare:workers";
 
-export const FAMILIES = ["Keluarga Cik Eng", "Keluarga Wak Kong", "Keluarga Wak Nong dan Wak Umar"];
+// The one list of entries. To add a family: add a line here and put its screenshot in web/undian/thumbs/.
+// Keep the order once voting has started (votes are counted by position).
+export const FAMILIES = [
+  { name: "Keluarga Cik Eng", thumb: "thumbs/1.jpg", dur: "1:07" },
+  { name: "Keluarga Wak Kong", thumb: "thumbs/2.jpg", dur: "3:01" },
+  { name: "Keluarga Wak Nong dan Wak Umar", thumb: "thumbs/3.jpg", dur: "0:56" },
+];
 const DEVICE_RE = /^[A-Za-z0-9-]{8,64}$/;
 const fresh = () => ({ open: false, hide: false, counts: FAMILIES.map(() => 0), last: 0 });
 
@@ -22,7 +28,12 @@ export class Vote extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.s = null;
-    ctx.blockConcurrencyWhile(async () => { this.s = (await ctx.storage.get("s")) || fresh(); });
+    ctx.blockConcurrencyWhile(async () => {
+      this.s = (await ctx.storage.get("s")) || fresh();
+      // a family added after deploy: give it a zero count
+      while (this.s.counts.length < FAMILIES.length) this.s.counts.push(0);
+      this.s.counts.length = FAMILIES.length;
+    });
   }
 
   async save() { await this.ctx.storage.put("s", this.s); }
