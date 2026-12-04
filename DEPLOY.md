@@ -94,13 +94,15 @@ Worker yang sama, deploy yang sama (`npm run deploy`). Durable Object baru `Vote
 | Siapa | Link |
 |---|---|
 | **Penonton (telefon)** | `https://qrbertuah.ajamlab.my/undian` (atau imbas QR di skrin) |
-| **Skrin besar (admin)** | `https://qrbertuah.ajamlab.my/undian/live?admin=KUNCI_RAHSIA` (kunci sama macam cabutan; browser yang dah admin cabutan terus jadi admin) |
-| Skrin tontonan sahaja | `https://qrbertuah.ajamlab.my/undian/live` |
+| **Skrin besar** | `https://qrbertuah.ajamlab.my/undian/live` |
 
-- Undian **mula TUTUP**. Tekan ikon ⚙ kecil di bucu kanan bawah skrin live → **Buka undian**.
-- ⚙ juga ada **Sembunyi keputusan** (podium dan bar jadi "?", susunan tak bocor) dan **Kosongkan undi**.
-- Satu telefon satu undi: setiap browser dapat ID rawak (localStorage). Orang yang padam data browser atau guna browser lain boleh undi lagi; cukup untuk majlis keluarga.
-- Thumbnail: `web/undian/thumbs/1-3.jpg` (screenshot dari video). Kod QR: `web/undian/qr.svg`.
+- **Masuk admin:** buka skrin live, tekan kekunci **A**, taip kunci (sama macam cabutan), tekan **Masuk**. Kunci disimpan dalam `sessionStorage` sahaja: tutup tab atau Chrome = kena masuk semula. `?admin=` dalam link tidak digunakan lagi.
+- Penonton tak nampak langsung butang admin. ⚙ hanya muncul selepas server sahkan kunci.
+
+- Undian **mula TUTUP**. Selepas masuk admin, tekan ikon ⚙ kecil di bucu kanan bawah skrin live → **Buka undian**.
+- ⚙ juga ada **Sembunyi keputusan** (podium dan bar jadi "?", susunan tak bocor), **Kosongkan undi** (perlu taip `RESET`) dan **Log keluar**.
+- Satu telefon satu undi: cookie HttpOnly bertandatangan + ID rawak, dan telefon yang sama dalam browser lain (IP + saiz skrin + zon masa sama) ditolak. Had 50 undi/minit dan 100 undi sepanjang majlis bagi setiap IP. Rekod undi (IP, masa): `GET /undian/api/log` dengan header `x-admin-key`.
+- Thumbnail: `web/undian/thumbs/1-3.jpg` (dalam `FAMILIES` tulis `/undian/thumbs/N.jpg`: mesti mula dengan `/` atau `https://`, kalau tidak server tak hantar) (screenshot dari video). Kod QR: `web/undian/qr.svg`.
 - **Tambah keluarga:** tambah satu baris dalam `FAMILIES` di `src/vote.js` (nama, thumbnail, durasi), letak screenshot dalam `web/undian/thumbs/`, kemudian `npm run deploy`. Page undi dan papan kedudukan ikut sendiri (sesuai sampai ±10 keluarga). Jangan ubah susunan selepas undian bermula.
 - Skrin live = papan kedudukan: setiap keluarga satu baris sama saiz, naik turun ikut undi; yang mendahului (atau seri) jadi merah dengan trofi.
 - Sebelum majlis: buka, undi test dari 1 telefon, kemudian **Kosongkan undi** dan **Tutup undian**.

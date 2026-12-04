@@ -109,11 +109,23 @@ header b{color:var(--red)}
 <script>
 let NAMES = [];                 // filled from the server's family list (src/vote.js FAMILIES)
 const DKEY = "undian-device";
+// UUID v4 (the server only accepts this format)
+const uuid4 = () => crypto.randomUUID ? crypto.randomUUID() : (() => {
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  const h = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+})();
 let device = localStorage.getItem(DKEY);
-if (!device) {
-  device = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join(""));
+if (!device || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(device)) {
+  device = uuid4();
   localStorage.setItem(DKEY, device);
 }
+// Traits that are the same in every browser on one phone (the server uses them so another browser cannot vote again)
+const traits = () => {
+  const w = screen.width, h = screen.height, r = Math.round((window.devicePixelRatio || 1) * 100) / 100;
+  let tz = "x"; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "x"; } catch {}
+  return Math.min(w, h) + "x" + Math.max(w, h) + "x" + r + "|" + tz;
+};
 const $ = id => document.getElementById(id);
 let cards = [];
 let open = false, voted = null, picked = null, busy = false;
@@ -138,7 +150,7 @@ function build(families) {
   });
 }
 
-function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 3200); }
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), t.length > 60 ? 7000 : 3200); }
 
 function render() {
   const sel = voted ?? picked;
@@ -176,11 +188,15 @@ $("send").addEventListener("click", async () => {
   if (picked === null || busy) return;
   busy = true; render();
   try {
-    const r = await fetch("/undian/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: device, f: picked }) });
+    const r = await fetch("/undian/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: device, f: picked, t: traits() }) });
     const j = await r.json();
     if (j.ok) voted = j.voted;
     else if (j.err === "voted") { voted = j.voted; toast("Telefon ini sudah mengundi."); }
     else if (j.err === "closed") { open = false; toast("Maaf, undian sudah ditutup."); }
+    else if (j.err === "slow") toast("Terlalu ramai mengundi dari rangkaian ini. Tunggu 1 minit dan cuba lagi.");
+    else if (j.err === "limit") toast("Telefon ini sudah mengundi (mungkin guna browser lain). Kalau ini telefon orang lain, tutup Wi-Fi dan cuba guna data telefon.");
+    else if (j.err === "ipcap") toast("Had undian untuk rangkaian ini sudah penuh. Cuba guna data telefon.");
+    else if (j.err === "nocookie") { toast("Sila muat semula halaman, kemudian undi semula."); refresh(); }
     else toast("Tak berjaya. Cuba lagi.");
   } catch { toast("Tiada sambungan internet. Cuba lagi."); }
   busy = false; render();

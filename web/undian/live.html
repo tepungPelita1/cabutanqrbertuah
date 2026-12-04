@@ -60,7 +60,9 @@ aside{display:flex;flex-direction:column;gap:26px;padding-top:4px}
 .menu button{min-height:44px;padding:0 20px;font-weight:800;font-size:14px;border:2px solid var(--red);background:var(--paper2);color:var(--red);cursor:pointer}
 .menu button.pri{background:var(--red);color:var(--paper2)}
 .menu small{font-weight:600;color:#6b3a2c;text-align:center}
-.net{position:absolute;left:64px;bottom:14px;font-weight:800;font-size:14px;color:var(--redd)}
+.net{position:absolute;left:220px;bottom:14px;font-weight:800;font-size:14px;color:var(--redd)}
+.backbd{position:absolute;left:16px;bottom:14px;z-index:5;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:2px solid var(--red);background:var(--paper2);color:var(--red);font-weight:800;font-size:15px;text-decoration:none;opacity:.35;cursor:pointer}
+.backbd:hover,.backbd:focus-visible{opacity:1;outline:none;background:var(--red);color:var(--paper2)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -103,29 +105,31 @@ aside{display:flex;flex-direction:column;gap:26px;padding-top:4px}
 
   <div class="net" id="net" hidden>Sambungan terputus, cuba semula…</div>
 
-  <div class="gear" id="gear" hidden>
-    <div class="menu" id="menu" hidden>
-      <button class="pri" id="bOpen">Buka undian</button>
-      <button id="bHide">Sembunyi keputusan</button>
-      <button id="bReset">Kosongkan undi</button>
-      <small>Admin</small>
-    </div>
-    <button id="bGear" aria-label="Kawalan admin" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8e0f1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  </div>
+  <a class="backbd" id="backbd" hidden>← Backdrop</a>
+
+  <!-- admin controls are not in the page: the script builds them only after the server says role "admin" -->
 </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-const KEY_STORE = "qr-bertuah-admin-key";              // same admin key (and same browser storage) as the cabutan
+// Admin key lives in sessionStorage only: gone when the tab or browser closes. Log in with the A key.
+const KEY_STORE = "undian-admin-key";
 const params = new URLSearchParams(location.search);
-if (params.get("admin")) {
-  localStorage.setItem(KEY_STORE, params.get("admin"));
-  params.delete("admin");
+// ?back=<the local backdrop address>: show a "← Backdrop" button (only for this laptop's own server)
+const BACK_STORE = "undian-back";
+const back = params.get("back");
+if (back && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(back)) sessionStorage.setItem(BACK_STORE, back);
+// The admin key is never read from the address bar any more (it would sit in history and logs).
+const oldAdminLink = params.has("admin");
+if (params.has("admin") || params.has("back")) {
+  params.delete("admin"); params.delete("back");
   history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
 }
-let adminKey = localStorage.getItem(KEY_STORE);
+if (sessionStorage.getItem(BACK_STORE)) { const b = $("backbd"); b.href = sessionStorage.getItem(BACK_STORE); b.hidden = false; }
+let adminKey = sessionStorage.getItem(KEY_STORE);
+if (oldAdminLink) setTimeout(() => toast("Kunci dalam link tidak digunakan lagi. Tekan A untuk masuk admin."), 300);
 let S = null, offset = 0, ws = null, lastTotal = -1, rows = [], famKey = "";
 const TROPHY = '<svg viewBox="0 0 24 24" fill="#f6a623" stroke="#8e0f1c" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0V3z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none"/><path d="M10 13.5h4l.5 3.5h-5z"/><rect x="7.5" y="17" width="9" height="3.5" rx=".6"/></svg>';
 
@@ -184,8 +188,10 @@ function render() {
   lastTotal = total;
   $("live").classList.toggle("off", !open);
   $("liveTxt").textContent = open ? "LIVE · UNDIAN DIBUKA" : "UNDIAN DITUTUP";
-  $("bOpen").textContent = open ? "Tutup undian" : "Buka undian";
-  $("bHide").textContent = hide ? "Tunjuk keputusan" : "Sembunyi keputusan";
+  if ($("bOpen")) {
+    $("bOpen").textContent = open ? "Tutup undian" : "Buka undian";
+    $("bHide").textContent = hide ? "Tunjuk keputusan" : "Sembunyi keputusan";
+  }
   tickAgo();
 }
 
@@ -204,8 +210,11 @@ function connect() {
   ws.onmessage = e => {
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.t === "welcome") {
-      $("gear").hidden = m.role !== "admin";
-      if (m.badKey) { localStorage.removeItem(KEY_STORE); adminKey = null; toast("Kunci admin salah. Anda masuk sebagai penonton."); }
+      const isAdmin = m.role === "admin";
+      if (isAdmin) { removeLogin(); buildAdmin(loggingIn); if (loggingIn) toast("Masuk sebagai admin."); }
+      else removeAdmin();
+      loggingIn = false;
+      if (m.badKey) { sessionStorage.removeItem(KEY_STORE); adminKey = null; toast("Kunci admin salah. Anda masuk sebagai penonton."); }
     } else if (m.t === "state") { offset = m.now - Date.now(); S = m.s; render(); }
     else if (m.t === "err") toast(m.msg);
   };
@@ -213,10 +222,61 @@ function connect() {
 }
 connect();
 
-$("bGear").addEventListener("click", () => { const m = $("menu"); m.hidden = !m.hidden; $("bGear").setAttribute("aria-expanded", !m.hidden); });
-$("bOpen").addEventListener("click", () => S && send({ t: "open", v: !S.open }));
-$("bHide").addEventListener("click", () => S && send({ t: "hide", v: !S.hide }));
-$("bReset").addEventListener("click", () => { if (confirm("Kosongkan SEMUA undi? Semua telefon boleh mengundi semula.")) send({ t: "reset" }); });
+// ---------- admin (built only when needed; nothing admin is in the page for the public) ----------
+const GEAR_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8e0f1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+let loggingIn = false;
+const el = (tag, props = {}, kids = []) => { const n = Object.assign(document.createElement(tag), props); kids.forEach(c => n.append(c)); return n; };
+
+// Login box: press A on the projector laptop's keyboard (works in the backdrop's kiosk window too)
+function showLogin() {
+  if ($("gear") || $("login")) { const k = $("keyIn"); if (k) k.focus(); return; }
+  const input = el("input", { id: "keyIn", type: "password", autocomplete: "current-password", placeholder: "Kunci admin" });
+  input.style.cssText = "min-height:44px;padding:0 12px;border:2px solid var(--red);font:600 14px Poppins,sans-serif;width:220px";
+  const label = el("label", { htmlFor: "keyIn", textContent: "Masuk admin" });
+  label.style.cssText = "font-weight:800;font-size:14px;color:var(--redd)";
+  const form = el("form", { id: "login", className: "menu" }, [label, input,
+    el("button", { type: "submit", className: "pri", textContent: "Masuk" }),
+    el("button", { type: "button", textContent: "Batal", onclick: removeLogin }),
+    el("small", { textContent: "Tutup tab = kena masuk semula." })]);
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const k = input.value.trim(); if (!k) return;
+    sessionStorage.setItem(KEY_STORE, k); adminKey = k; input.value = ""; loggingIn = true;
+    send({ t: "hello", key: k });
+  });
+  $("stage").append(el("div", { className: "gear", id: "loginWrap" }, [form]));
+  input.focus();
+}
+function removeLogin() { const w = $("loginWrap"); if (w) w.remove(); }
+addEventListener("keydown", e => {
+  if ((e.key === "a" || e.key === "A") && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); showLogin(); }
+  if (e.key === "Escape") removeLogin();
+});
+
+function buildAdmin(openMenu) {
+  if ($("gear")) return;
+  const menu = el("div", { className: "menu", id: "menu", hidden: !openMenu }, [
+    el("button", { className: "pri", id: "bOpen", textContent: "Buka undian", onclick: () => S && send({ t: "open", v: !S.open }) }),
+    el("button", { id: "bHide", textContent: "Sembunyi keputusan", onclick: () => S && send({ t: "hide", v: !S.hide }) }),
+    el("button", { id: "bReset", textContent: "Kosongkan undi", onclick: askReset }),
+    el("button", { id: "bOut", textContent: "Log keluar", onclick: logout }),
+    el("small", { textContent: "Admin" })]);
+  const gear = el("button", { id: "bGear", innerHTML: GEAR_SVG });
+  gear.setAttribute("aria-label", "Kawalan admin"); gear.setAttribute("aria-expanded", String(!!openMenu));
+  gear.onclick = () => { menu.hidden = !menu.hidden; gear.setAttribute("aria-expanded", String(!menu.hidden)); };
+  $("stage").append(el("div", { className: "gear", id: "gear" }, [menu, gear]));
+  if (S) render();
+}
+function removeAdmin() { const g = $("gear"); if (g) g.remove(); }
+function logout() { sessionStorage.removeItem(KEY_STORE); adminKey = null; removeAdmin(); send({ t: "hello" }); toast("Log keluar."); }
+
+// Reset needs the word RESET typed in (the server checks it too)
+function askReset() {
+  const v = prompt('Ini akan kosongkan SEMUA undi dan semua telefon boleh mengundi semula.\nTaip RESET untuk teruskan:');
+  if (v === null) return;
+  if (v.trim() === "RESET") send({ t: "reset", confirm: "RESET" });
+  else toast("Reset dibatalkan (perlu taip RESET).");
+}
 </script>
 </body>
 </html>
