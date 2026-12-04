@@ -68,11 +68,15 @@ export function initUI({ onOverlay = () => {}, reducedMotion = false } = {}) {
   const layer = $('layer'), view = $('view'), fx = $('fx');
   fx.style.position = 'fixed'; fx.style.zIndex = 22;
   const burst = makeBurst(fx, reducedMotion);
-  let stack = [], videos = [];
+  let stack = [], videos = [], serverDown = false;
+  loadVideos();
 
   async function loadVideos() {
-    try { videos = sortVideos(await (await fetch('/api/videos', { cache: 'no-store' })).json()); }
-    catch (e) { videos = []; }
+    try {
+      const res = await fetch('/api/videos', { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      videos = sortVideos(await res.json()); serverDown = false;
+    } catch (e) { videos = []; serverDown = true; }
   }
 
   function render(s) {
@@ -82,33 +86,38 @@ export function initUI({ onOverlay = () => {}, reducedMotion = false } = {}) {
       view.querySelector('.cat')?.focus();
     } else if (s.v === 'reveal') {
       const c = CONFIG.cats[s.k];
-      view.innerHTML = '<div class="panel reveal"><p class="kick" style="margin:0;visibility:hidden" id="rvKick">' + esc(c.name) + '</p><div id="rvSlot"></div></div>';
-      drumroll(900);
-      setTimeout(() => {
-        if (stack[stack.length - 1] !== s) return;
-        $('rvKick').style.visibility = 'visible';
-        $('rvSlot').outerHTML = BURST + '<h2 class="big">' + esc(c.items[s.i]) + '</h2>';
-        ting(); burst();
-      }, reducedMotion ? 0 : 900);
+      // Title shows at once, with the ting and burst on the same frame (no waiting).
+      view.innerHTML = '<div class="panel reveal">' + BURST + '<p class="kick" style="margin:0">' + esc(c.name) + '</p><h2 class="big">' + esc(c.items[s.i]) + '</h2></div>';
+      drumroll(350); ting(); burst();
     } else if (s.v === 'video') {
-      view.innerHTML = '<div class="panel"><p class="kick">Tayangan Video Keluarga</p><div id="vbox"><p>Memuatkan video…</p></div></div>';
-      loadVideos().then(() => {
-        if (stack[stack.length - 1] !== s) return;
-        const box = $('vbox');
+      view.innerHTML = '<div class="panel"><p class="kick">Tayangan Video Keluarga</p><div id="vbox"></div></div>';
+      const draw = () => {
+        const box = $('vbox'); if (!box || stack[stack.length - 1] !== s) return;
+        if (serverDown) {
+          box.innerHTML = '<div class="pick"><p style="margin:0;max-width:34em">Server tak jalan. Tutup Chrome dan buka semula <b>Mula Backdrop.bat</b>.</p><button class="chip" type="button" id="reload">Cuba lagi</button></div>';
+          $('reload').addEventListener('click', () => loadVideos().then(draw));
+          return;
+        }
         if (!videos.length) {
           box.innerHTML = '<div class="pick"><p style="margin:0;max-width:34em">Belum ada video. Letak fail dalam folder <b>malam-citra\\videos</b>, lepas tu tekan Muat semula.</p><button class="chip" type="button" id="reload">Muat semula</button></div>';
-          $('reload').addEventListener('click', () => render(s));
+          $('reload').addEventListener('click', () => loadVideos().then(draw));
           return;
         }
         box.innerHTML = '<div class="vids">' + videos.map((v, i) => { const h = THUMB[i % 4]; return '<button class="vid" type="button" data-i="' + i + '"><div class="thumb" style="background:linear-gradient(135deg,' + h[0] + ',' + h[1] + ')">' + PLAY + '</div><div class="cap">' + esc(v.title) + '<small>' + (i + 1) + ' / ' + videos.length + '</small></div></button>'; }).join('') + '</div>';
-        view.querySelector('.vid')?.focus();
-      });
+      };
+      // Draw the list we already have straight away, then refresh it quietly in case files changed.
+      draw();
+      const before = JSON.stringify(videos);
+      loadVideos().then(() => { if (JSON.stringify(videos) !== before) draw(); });
     } else if (s.v === 'play') {
       const v = videos[s.i];
       view.innerHTML = '<div class="player"><p class="kick" style="margin:0">' + esc(v.title) + '</p><video id="vp" controls autoplay playsinline></video></div>';
       const vp = $('vp');
       vp.src = v.url;
-      vp.addEventListener('error', () => { vp.outerHTML = '<div class="pick"><p style="margin:0">Video ini tak boleh dimainkan dalam pelayar. Tukar ke MP4.</p></div>'; });
+      const bad = () => { if (!vp.isConnected) return; vp.pause(); vp.outerHTML = '<div class="pick"><p style="margin:0">Video ini tak boleh dimainkan dalam pelayar. Tukar ke MP4.</p></div>'; };
+      vp.addEventListener('error', bad);
+      // iPhone HEVC .mov: Chrome may play only the sound with a black picture and never fire "error".
+      vp.addEventListener('loadedmetadata', () => { if (vp.videoWidth === 0) bad(); });
       vp.addEventListener('ended', () => { if (stack[stack.length - 1] === s) pop(); });
       vp.play().then(() => vp.requestFullscreen?.().catch(() => {})).catch(() => {});
     }
@@ -117,6 +126,7 @@ export function initUI({ onOverlay = () => {}, reducedMotion = false } = {}) {
   function show() {
     const open = stack.length > 0;
     layer.classList.toggle('show', open);
+    document.querySelector('.stage').inert = open;
     onOverlay(open);
     if (open) render(stack[stack.length - 1]); else view.innerHTML = '';
   }

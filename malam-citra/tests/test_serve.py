@@ -77,6 +77,10 @@ class ServeTest(unittest.TestCase):
         self.assertEqual(self.status("/../serve.py"), 404)
         self.assertEqual(self.status("/serve.py"), 404)
 
+    def test_null_byte_is_404(self):
+        self.assertEqual(self.status("/videos/a%00.mp4"), 404)
+        self.assertEqual(self.status("/index%00.html"), 404)
+
     def test_app_index(self):
         self.assertIn(b"ok", self.get("/").read())
 

@@ -17,7 +17,7 @@ Backdrop 3D untuk sesi malam (Sabtu, Pentas Utama). Semuanya jalan dari laptop i
 | `2` | Kategori Kumpulan |
 | `3` | Kategori Individu |
 | `4` | Cabutan Bertuah (perlu internet) |
-| `Esc` | Undur satu langkah |
+| `Esc` | Undur satu langkah (masa video skrin penuh, tekan dua kali) |
 | `F` | Masuk atau keluar skrin penuh |
 
 - Klik satu kategori dan namanya keluar besar, dengan bunyi dram dan "ting".

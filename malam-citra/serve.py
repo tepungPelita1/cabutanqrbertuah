@@ -56,12 +56,15 @@ def make_server(root, port):
                 base, rel = vid_dir, path[len("/videos/"):]
             else:
                 base, rel = app_dir, path.lstrip("/") or "index.html"
-            target = (base / rel).resolve()
-            if not inside(base.resolve(), target):
+            try:
+                target = (base / rel).resolve()
+                if not inside(base.resolve(), target):
+                    return None
+                if target.is_dir():
+                    target = target / "index.html"
+                return target if target.is_file() else None
+            except (ValueError, OSError):  # e.g. %00 in the path
                 return None
-            if target.is_dir():
-                target = target / "index.html"
-            return target if target.is_file() else None
 
         def do_HEAD(self):
             self.do_GET(head=True)

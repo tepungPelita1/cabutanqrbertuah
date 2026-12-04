@@ -11,21 +11,6 @@ function canvasTex(w, h, draw) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const flat = (color, extra = {}) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, ...extra });
-function shapeMesh(shape, color, outline = 0) {
-  const g = new THREE.Group(), geo = new THREE.ShapeGeometry(shape, 24);
-  geo.computeBoundingBox(); const c = new THREE.Vector3(); geo.boundingBox.getCenter(c); geo.translate(-c.x, -c.y, 0);
-  if (outline) { const o = new THREE.Mesh(geo, flat(C.cream)); o.scale.setScalar(1 + outline); o.position.z = -0.01; g.add(o); }
-  g.add(new THREE.Mesh(geo, flat(color))); return g;
-}
-function fishShape() {
-  const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(30, 28, 80, 26, 100, 0); s.bezierCurveTo(80, -26, 30, -28, 0, 0);
-  s.lineTo(-30, 22); s.lineTo(-30, -22); s.lineTo(0, 0); return s;
-}
-function starShape(n, r1, r2) {
-  const s = new THREE.Shape();
-  for (let i = 0; i <= n * 2; i++) { const r = i % 2 ? r2 : r1, a = Math.PI / 2 + i / (n * 2) * Math.PI * 2; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
-  return s;
-}
 function leafShape() {
   const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(80, 30, 190, 20, 300, -30); s.bezierCurveTo(190, -10, 90, -20, 0, 0); return s;
 }
@@ -34,7 +19,17 @@ export function startScene(canvas, { reducedMotion = false } = {}) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false }); }
   catch (e) { return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  // Draw an SVG-style picture onto a canvas at 8x its viewBox and use it as a crisp, mip-mapped plane.
+  function sprite([vx, vy, vw, vh], worldW, paint) {
+    const k = 8, c = document.createElement('canvas'); c.width = Math.round(vw * k); c.height = Math.round(vh * k);
+    const g = c.getContext('2d'); g.scale(k, k); g.translate(-vx, -vy); paint(g);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
+    tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(worldW, worldW * vh / vw), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+    return m;
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(C.paper);
   const cam = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.1, 100); cam.position.set(0, 0, CAM_Z);
@@ -67,10 +62,12 @@ export function startScene(canvas, { reducedMotion = false } = {}) {
   anim.push(t => { rays.rotation.z = -t * 0.1; });
 
   // clouds
-  const cloudShape = new THREE.Shape(); cloudShape.moveTo(0, 0); cloudShape.absarc(0.3, 0.3, 0.3, Math.PI, Math.PI / 2, true);
-  cloudShape.absarc(1.05, 0.45, 0.42, Math.PI * 0.9, Math.PI * 0.15, true); cloudShape.absarc(1.7, 0.25, 0.28, Math.PI / 2, 0, true); cloudShape.lineTo(0, 0);
   [[-0.24, 0.42, -3, 1], [0.24, 0.33, -3.5, 1.3]].forEach(([fx, fy, z, s], i) => {
-    const cl = shapeMesh(cloudShape, 0xffffff, 0.06); cl.children[0].material.color.set(0xe6cdb3); cl.scale.setScalar(s); scene.add(place(cl, fx, fy, z));
+    const cl = sprite([-6, -12, 162, 58], 2.1 * s, g => {
+      const p = new Path2D('M0 40a30 30 0 0130-30 40 40 0 0175-5 30 30 0 0145 35z');
+      g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#e6cdb3'; g.fillStyle = '#fff'; g.fill(p); g.stroke(p);
+    });
+    scene.add(place(cl, fx, fy, z));
     anim.push(t => { cl.position.x = cl.userData.base.x + Math.sin(t * 0.12 + i * 2) * 0.5; });
   });
 
@@ -130,24 +127,39 @@ export function startScene(canvas, { reducedMotion = false } = {}) {
     dashes.instanceMatrix.needsUpdate = true;
   }
 
-  // swimmers and floaters
+  // swimmers and floaters: drawn as high-res sprites from the design's own SVG paths, so edges stay crisp
   const swimmers = [];
+  const RED = '#d71f30', ORANGE = '#f08a24', CREAM = '#fff6e6';
   function fish(color, fy, z, size, speed, start) {
-    const f = shapeMesh(fishShape(), color, 0.12);
-    const eye = new THREE.Mesh(new THREE.CircleGeometry(9, 20), flat(0xffffff)); eye.position.set(30, 5, 0.02);
-    const pup = new THREE.Mesh(new THREE.CircleGeometry(4, 16), flat(0x3a1a12)); pup.position.set(32, 5, 0.03); f.add(eye, pup);
-    f.scale.setScalar(size * 0.012); scene.add(f); swimmers.push({ f, fy, z, speed, start, x: start, ph: Math.random() * 6 });
+    const f = sprite([-42, -36, 154, 72], 1.8 * size, g => {
+      g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = CREAM; g.fillStyle = color;
+      for (const d of ['M-4 0l-30-22v44z', 'M0 0c30-28 80-26 100 0-20 26-70 28-100 0z']) { const p = new Path2D(d); g.stroke(p); g.fill(p); }
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(70, -4, 9, 0, 7); g.fill();
+      g.fillStyle = '#3a1a12'; g.beginPath(); g.arc(72, -4, 4, 0, 7); g.fill();
+    });
+    scene.add(f); swimmers.push({ f, fy, z, speed, start, x: start, ph: Math.random() * 6 });
   }
-  fish(C.red, -0.38, 0.6, 1, 0.35, -0.2);
-  fish(C.orange, -0.44, 0.9, 0.7, 0.5, 0.15);
-  fish(C.red, -0.36, 0.6, 0.8, 0.28, 0.4);
-  const buoy = new THREE.Group();
-  buoy.add(new THREE.Mesh(new THREE.RingGeometry(0.38, 0.86, 48), flat(0xffffff)));
-  for (let k = 0; k < 4; k++) buoy.add(new THREE.Mesh(new THREE.RingGeometry(0.38, 0.86, 12, 1, k * Math.PI / 2, Math.PI / 4), flat(C.red)));
+  fish(RED, -0.38, 0.6, 1, 0.35, -0.2);
+  fish(ORANGE, -0.44, 0.9, 0.7, 0.5, 0.15);
+  fish(RED, -0.36, 0.6, 0.8, 0.28, 0.4);
+  const buoy = sprite([-70, -70, 140, 140], 1.75, g => {
+    g.lineWidth = 32; g.strokeStyle = CREAM; g.beginPath(); g.arc(0, 0, 52, 0, 7); g.stroke();
+    g.lineWidth = 26; g.strokeStyle = '#fff'; g.beginPath(); g.arc(0, 0, 52, 0, 7); g.stroke();
+    g.strokeStyle = RED; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(0, 0, 52, k * Math.PI / 2, k * Math.PI / 2 + Math.PI / 4); g.stroke(); }
+  });
   scene.add(place(buoy, 0.24, -0.39, 0.6));
-  const star = shapeMesh(starShape(5, 0.85, 0.38), C.orange, 0.1); scene.add(place(star, 0.46, -0.4, 0.9));
-  const shellShape = new THREE.Shape(); shellShape.absarc(0, 0, 0.7, 0, Math.PI, false); shellShape.lineTo(0.7, 0);
-  const shell = shapeMesh(shellShape, C.shell, 0.1); scene.add(place(shell, -0.44, -0.45, 0.9));
+  const star = sprite([1462, 754, 138, 128], 1.9, g => {
+    const p = new Path2D('M1530 760l18 42 46 2-36 28 14 44-42-26-40 26 14-44-36-28 46-2z');
+    g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = CREAM; g.fillStyle = ORANGE; g.stroke(p); g.fill(p);
+    g.fillStyle = 'rgba(255,246,230,.7)'; [[1530, 790], [1515, 815], [1545, 815], [1530, 835], [1505, 840], [1555, 840]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); });
+  });
+  scene.add(place(star, 0.46, -0.4, 0.9));
+  const shell = sprite([54, 794, 132, 72], 1.6, g => {
+    const p = new Path2D('M60 860a60 60 0 01120 0z');
+    g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = CREAM; g.fillStyle = '#f4a08a'; g.stroke(p); g.fill(p);
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,246,230,.85)'; for (let k = 1; k < 6; k++) { const a = Math.PI + k * Math.PI / 6; g.beginPath(); g.moveTo(120, 860); g.lineTo(120 + Math.cos(a) * 54, 860 + Math.sin(a) * 54); g.stroke(); }
+  });
+  scene.add(place(shell, -0.44, -0.45, 0.9));
   anim.push(t => {
     buoy.rotation.z = Math.sin(t * 0.8) * 0.15; buoy.position.y = buoy.userData.base.y + Math.sin(t * 1.6) * 0.1;
     star.rotation.z = Math.sin(t * 0.5) * 0.08;
@@ -161,7 +173,8 @@ export function startScene(canvas, { reducedMotion = false } = {}) {
     aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); renderer.setSize(w, h, false);
     placers.forEach(f => f());
   }
-  const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+  // setSize() clears the drawing buffer, so a reduced-motion (single frame) scene must redraw on every resize.
+  const ro = new ResizeObserver(() => { resize(); if (reducedMotion) draw(); }); ro.observe(canvas); resize();
   let paused = false, t = 0, last = performance.now();
   function draw() { anim.forEach(f => f(t)); updateSea(t); cam.position.x = Math.sin(t * 0.13) * 0.35; cam.position.y = Math.sin(t * 0.09) * 0.15; cam.lookAt(0, 0, 0); renderer.render(scene, cam); }
   function loop(now) {
@@ -169,7 +182,7 @@ export function startScene(canvas, { reducedMotion = false } = {}) {
     if (!paused && !document.hidden) { t += dt; draw(); }
     requestAnimationFrame(loop);
   }
-  if (reducedMotion) { t = 2; draw(); addEventListener('resize', () => { resize(); draw(); }); }
+  if (reducedMotion) { t = 2; draw(); }
   else requestAnimationFrame(loop);
 
   return { focus(on) { paused = !!on; if (!on) last = performance.now(); } };

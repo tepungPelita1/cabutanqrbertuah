@@ -64,7 +64,7 @@ h1 .b{font-size:clamp(64px,10.5vw,196px);letter-spacing:.02em}
 .chip:hover,.chip:focus-visible{background:var(--red);color:var(--paper2);outline:none}
 .note{position:absolute;right:max(2vw,16px);bottom:8px;z-index:6;font-size:13px;color:#fff;opacity:.9}
 .layer{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:clamp(70px,10vh,110px) max(5vw,16px) 40px;overflow:auto;background:linear-gradient(rgba(214,160,110,.18) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(214,160,110,.18) 1px,transparent 1px) 0 0/44px 44px,radial-gradient(ellipse at 50% 45%,#fff6e6,#f6d2ad)}
-.layer.show{display:grid;animation:fade .3s ease}
+.layer.show{display:grid;animation:fade .12s ease-out}
 @keyframes fade{from{opacity:0}}
 .bar{position:fixed;top:14px;left:max(5vw,16px);z-index:21;display:flex;gap:10px;flex-wrap:wrap}
 .panel{width:min(100%,1000px);text-align:center}
