@@ -1,0 +1,8 @@
+Letak video keluarga dalam folder ini.
+
+- Format: .mp4 (paling selamat), .webm atau .mov
+- Nama fail akan jadi tajuk kad di skrin, contoh:
+    01 Keluarga Pak Long.mp4
+    02 Keluarga Mak Ngah.mp4
+- Nombor di depan (01, 02, ...) menentukan susunan tayangan dan tidak dipaparkan.
+- Video tidak dimuat naik ke mana-mana; ia dimainkan terus dari laptop ini.

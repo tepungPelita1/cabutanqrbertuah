@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backdrop Anugerah Malam Citra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Alfa+Slab+One&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: cheerful retro beach poster, the family-day banner come alive for the night show
+   IDEA the printed Hari Keluarga banner as a stage backdrop: sticker title, starburst badge, taped info card, sea along the bottom
+   PICTURE full-screen beach scene (sun, palms, clouds, waves, fish, lifebuoy) with four taped sticker cards as the clickable slots
+   COLOUR cream grid paper, banner red #d71f30, sun orange, sea teal-blue; fixed in both themes like the print
+   TYPE Anton (banner title) + Alfa Slab One (ribbon, cards) + Poppins (small text, same as the cabutan site)
+   LAYOUT projector: badge | title | info card over a row of four slots, waves below; phone: title, badge + card, slots 2x2 */
+:root{color-scheme:light;--paper:#fbe8cc;--paper2:#fff6e6;--red:#d71f30;--redd:#8e0f1c;--sun:#f6a623;--sun2:#ffd36b;--sea1:#a9dfe2;--sea2:#4fa8c2;--sea3:#2a6fa3;--ink:#3a1a12;--leaf:#2f8a5a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.stage{position:relative;min-height:100%;overflow:hidden;background:radial-gradient(ellipse 45% 55% at 92% 8%,rgba(244,150,140,.55),transparent 70%),radial-gradient(ellipse 50% 40% at 50% 45%,rgba(255,255,255,.55),transparent 70%),linear-gradient(rgba(214,160,110,.16) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(214,160,110,.16) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(180deg,#f9dcc0,var(--paper) 40%,#fbe3c4)}
+.scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sway{transform-box:fill-box;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+.drift{animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(60px)}}
+.wave{animation:wave linear infinite}
+@keyframes wave{to{transform:translateX(-50%)}}
+.bob{transform-box:fill-box;animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-6px) rotate(-4deg)}to{transform:translateY(6px) rotate(4deg)}}
+.bulb{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;z-index:3;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1.25fr);grid-template-areas:"badge title card" "slots slots slots";align-items:center;align-content:center;gap:clamp(14px,3vh,36px) clamp(12px,2vw,34px);padding:clamp(70px,12vh,120px) max(4vw,16px) clamp(150px,24vh,250px)}
+.badge{grid-area:badge;justify-self:center;width:clamp(130px,15vw,250px);aspect-ratio:1;position:relative;display:grid;place-items:center;text-align:center;color:var(--paper2);transform:rotate(-12deg);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:rotate(-12deg) scale(1.05)}}
+.badge svg{position:absolute;inset:0;width:100%;height:100%}
+.badge p{position:relative;margin:0;line-height:1}
+.badge .k{font:600 clamp(11px,1vw,16px)/1 Poppins,sans-serif;letter-spacing:.12em}
+.badge .d{display:block;font:clamp(22px,2.3vw,42px)/1 "Alfa Slab One",serif;margin:.08em 0}
+.badge .m{font:clamp(13px,1.2vw,20px)/1 "Alfa Slab One",serif}
+.title{grid-area:title;text-align:center}
+h1{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.98;color:var(--red);-webkit-text-stroke:clamp(6px,.8vw,14px) var(--paper2);paint-order:stroke fill;text-shadow:clamp(3px,.4vw,7px) clamp(4px,.5vw,9px) 0 var(--redd)}
+h1 span{display:block}
+h1 .a{font-size:clamp(40px,6.4vw,118px)}
+h1 .b{font-size:clamp(64px,10.5vw,196px);letter-spacing:.02em}
+.ribbon{display:inline-block;margin-top:clamp(6px,1.4vh,16px);padding:.35em 1em;font:clamp(16px,2.1vw,38px)/1.1 "Alfa Slab One",serif;color:var(--paper2);background:var(--red);outline:2px dashed rgba(255,246,230,.85);outline-offset:-8px;box-shadow:5px 6px 0 var(--redd);transform:rotate(-2deg);text-wrap:balance}
+.card{grid-area:card;position:relative;padding:clamp(16px,2vw,28px) clamp(14px,1.6vw,24px);background:var(--paper2);border:2px dashed var(--red);outline:6px solid var(--paper2);box-shadow:10px 12px 0 var(--red);transform:rotate(-3deg)}
+.card::before,.slot::before{content:"";position:absolute;top:-14px;left:50%;width:44%;height:26px;transform:translateX(-50%) rotate(-3deg);background:rgba(246,200,90,.75)}
+.tag{display:inline-block;padding:3px 10px;background:var(--red);color:var(--paper2);font:600 clamp(13px,1vw,17px)/1.2 Poppins,sans-serif;letter-spacing:.06em}
+.card h2{margin:6px 0 2px;font:clamp(18px,1.8vw,32px)/1.1 "Alfa Slab One",serif;color:var(--red)}
+.card p{margin:0 0 10px;font-weight:600;font-size:clamp(13px,1vw,17px)}
+.card hr{border:0;border-top:2px dotted var(--red);margin:10px 0}
+.slots{grid-area:slots;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.2vw,40px);width:min(100%,1300px);justify-self:center}
+.slot{position:relative;display:grid;justify-items:center;gap:4px;padding:clamp(18px,2.4vh,28px) 12px clamp(14px,2vh,22px);border:2px dashed var(--red);outline:6px solid var(--paper2);background:var(--paper2);box-shadow:8px 10px 0 var(--red);cursor:pointer;text-align:center;text-decoration:none;color:var(--ink);transition:transform .2s ease,box-shadow .2s ease}
+.slot:nth-child(odd){transform:rotate(-2deg)}
+.slot:nth-child(even){transform:rotate(2deg)}
+.slot:hover,.slot:focus-visible{transform:rotate(0) translateY(-8px) scale(1.04);box-shadow:12px 16px 0 var(--red);outline-color:#fff;z-index:2}
+.slot:focus-visible{box-shadow:12px 16px 0 var(--red),0 0 0 10px var(--sea2)}
+.slot svg{width:clamp(40px,4.4vw,72px);height:clamp(40px,4.4vw,72px)}
+.slot b{font:clamp(16px,1.6vw,28px)/1.1 "Alfa Slab One",serif;color:var(--red)}
+.slot small{font-size:clamp(13px,.95vw,16px);font-weight:600}
+.tools{position:absolute;top:14px;right:max(2vw,16px);z-index:6}
+.chip{min-height:44px;padding:8px 18px;border:2px solid var(--red);background:var(--paper2);color:var(--red);font-weight:800;cursor:pointer;box-shadow:3px 4px 0 var(--red)}
+.chip:hover,.chip:focus-visible{background:var(--red);color:var(--paper2);outline:none}
+.note{position:absolute;right:max(2vw,16px);bottom:8px;z-index:6;font-size:13px;color:#fff;opacity:.9}
+.layer{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:clamp(70px,10vh,110px) max(5vw,16px) 40px;overflow:auto;background:linear-gradient(rgba(214,160,110,.18) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(214,160,110,.18) 1px,transparent 1px) 0 0/44px 44px,radial-gradient(ellipse at 50% 45%,#fff6e6,#f6d2ad)}
+.layer.show{display:grid;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}}
+.bar{position:fixed;top:14px;left:max(5vw,16px);z-index:21;display:flex;gap:10px;flex-wrap:wrap}
+.panel{width:min(100%,1000px);text-align:center}
+.kick{display:inline-block;margin:0 0 clamp(18px,3vh,32px);padding:.3em .9em;font:clamp(20px,2.4vw,38px)/1.1 "Alfa Slab One",serif;color:var(--paper2);background:var(--red);box-shadow:5px 6px 0 var(--redd);transform:rotate(-2deg)}
+.list{display:grid;gap:clamp(14px,2vh,22px);grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.cat{display:flex;align-items:center;gap:14px;min-height:80px;padding:14px 22px;border:2px dashed var(--red);outline:5px solid var(--paper2);background:var(--paper2);box-shadow:7px 8px 0 var(--red);cursor:pointer;text-align:left;font:clamp(18px,1.8vw,28px)/1.15 "Alfa Slab One",serif;color:var(--ink);transition:transform .2s}
+.cat:hover,.cat:focus-visible{transform:translateY(-4px) rotate(-1deg);outline-color:#fff}
+.cat:focus-visible{box-shadow:7px 8px 0 var(--red),0 0 0 9px var(--sea2)}
+.cat svg{flex:none;width:36px;height:36px}
+.reveal{display:grid;justify-items:center;gap:clamp(8px,2vh,20px)}
+.big{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(52px,10vw,190px);line-height:1;color:var(--red);-webkit-text-stroke:clamp(8px,1vw,16px) #fff;paint-order:stroke fill;text-shadow:6px 8px 0 var(--redd);text-wrap:balance;animation:pop .8s cubic-bezier(.2,1.6,.4,1) both,wob 3s ease-in-out .8s infinite alternate}
+@keyframes pop{from{transform:scale(.3) rotate(-6deg);opacity:0}}
+@keyframes wob{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg) scale(1.02)}}
+.burst{width:clamp(80px,9vw,140px);animation:pop .7s .1s cubic-bezier(.2,1.6,.4,1) both}
+.vids{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));text-align:left}
+.vid{border:2px dashed var(--red);outline:5px solid var(--paper2);padding:0;background:var(--paper2);box-shadow:6px 7px 0 var(--red);cursor:pointer;transition:transform .2s}
+.vid:nth-child(odd){transform:rotate(-1.5deg)}
+.vid:nth-child(even){transform:rotate(1.5deg)}
+.vid:hover,.vid:focus-visible{transform:rotate(0) translateY(-5px);outline-color:#fff}
+.thumb{aspect-ratio:16/9;display:grid;place-items:center;margin:8px 8px 0}
+.thumb svg{width:54px;height:54px}
+.cap{padding:8px 14px 12px;font:17px/1.2 "Alfa Slab One",serif;color:var(--red)}
+.cap small{display:block;margin-top:3px;font:600 13px Poppins,sans-serif;color:var(--ink)}
+.player{width:min(100%,1200px);display:grid;gap:16px;justify-items:center}
+.player video{width:100%;max-height:72vh;background:#000;border:6px solid var(--paper2);box-shadow:10px 12px 0 var(--red)}
+.pick{display:grid;place-items:center;align-content:center;gap:14px;width:100%;aspect-ratio:16/9;max-height:70vh;border:3px dashed var(--red);background:var(--paper2);padding:20px;text-align:center;font-weight:600}
+.pick label{min-height:44px;padding:10px 24px;background:var(--red);color:var(--paper2);font-weight:800;cursor:pointer;box-shadow:4px 5px 0 var(--redd)}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick label:focus-within{outline:4px solid var(--sea2)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-areas:"title title" "badge card" "slots slots";padding-top:70px}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "badge" "card" "slots"}.slots{gap:20px 16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="sg" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f29a1f"/></radialGradient>
+      <g id="leaf"><path d="M0 0C80-30 190-20 300 30C190 10 90 20 0 0z" fill="#2f8a5a"/><path d="M0 0C90 5 200 15 300 30" stroke="#1d6b42" stroke-width="4" fill="none"/><path d="M40-8l-8 30M80-14l-6 36M120-16l-2 40M160-14l2 40M200-8l4 38M240 4l6 30" stroke="#5fb67e" stroke-width="5"/></g>
+      <g id="cloud"><path d="M0 40a30 30 0 0130-30 40 40 0 0175-5 30 30 0 0145 35z" fill="#fff" stroke="#e6cdb3" stroke-width="3"/></g>
+      <g id="fish"><path d="M0 0c30-28 80-26 100 0-20 26-70 28-100 0z" fill="currentColor" stroke="#fff6e6" stroke-width="5"/><path d="M-4 0l-30-22v44z" fill="currentColor" stroke="#fff6e6" stroke-width="5"/><circle cx="70" cy="-4" r="9" fill="#fff"/><circle cx="72" cy="-4" r="4" fill="#3a1a12"/></g>
+      <g id="spk"><path d="M0-22Q0 0 22 0Q0 0 0 22Q0 0-22 0Q0 0 0-22z" fill="#f6c94e"/></g>
+    </defs>
+    <!-- fairy lights -->
+        <g id="bulbs"></g>
+    <!-- sun -->
+    <g transform="translate(150 190)">
+      <g class="spin" id="rays"></g>
+      <circle r="130" fill="url(#sg)"/>
+      <rect x="-140" y="60" width="280" height="12" fill="#fbe8cc"/><rect x="-140" y="86" width="280" height="12" fill="#fbe8cc"/><rect x="-140" y="110" width="280" height="40" fill="#fbe8cc"/>
+    </g>
+    <g class="drift"><use href="#cloud" x="390" y="70"/><use href="#cloud" x="1150" y="120" transform="translate(1150 120) scale(1.3) translate(-1150 -120)"/></g>
+    <g transform="translate(0 560)"><g class="sway"><use href="#leaf" transform="rotate(-25)"/><use href="#leaf" transform="rotate(-5) scale(.9)"/><use href="#leaf" transform="rotate(15) scale(.8)"/></g></g>
+    <g transform="translate(1600 40) scale(-1 1)"><g class="sway"><use href="#leaf" transform="rotate(10)"/><use href="#leaf" transform="rotate(30) scale(.85)"/><use href="#leaf" transform="rotate(50) scale(.75)"/></g></g>
+    <use href="#spk" x="1240" y="270"/><use href="#spk" x="1300" y="330" transform="translate(1300 330) scale(.6) translate(-1300 -330)"/><use href="#spk" x="300" y="560" transform="translate(300 560) scale(.8) translate(-300 -560)"/>
+    <!-- sea -->
+    <g transform="translate(0 720)">
+      <g class="wave" style="animation-duration:28s"><path d="M0 20Q100-15 200 20T400 20T600 20T800 20T1000 20T1200 20T1400 20T1600 20T1800 20T2000 20T2200 20T2400 20T2600 20T2800 20T3000 20T3200 20V200H0z" fill="#a9dfe2"/></g>
+      <g class="wave" style="animation-duration:20s"><path d="M0 60Q120 25 240 60T480 60T720 60T960 60T1200 60T1440 60T1680 60T1920 60T2160 60T2400 60T2640 60T2880 60T3120 60T3360 60V200H0z" fill="#4fa8c2"/><path d="M0 80Q120 45 240 80T480 80T720 80T960 80T1200 80T1440 80T1680 80T1920 80T2160 80T2400 80T2640 80T2880 80T3120 80T3360 80" fill="none" stroke="#fff6e6" stroke-width="3" stroke-dasharray="14 12"/></g>
+      <g class="wave" style="animation-duration:14s"><path d="M0 120Q160 90 320 120T640 120T960 120T1280 120T1600 120T1920 120T2240 120T2560 120T2880 120T3200 120V200H0z" fill="#2a6fa3"/></g>
+    </g>
+    <g class="bob" style="color:#d71f30"><use href="#fish" x="520" y="800"/></g>
+    <g class="bob" style="color:#f08a24;animation-delay:-1s"><use href="#fish" x="880" y="830" transform="translate(880 830) scale(.7) translate(-880 -830)"/></g>
+    <g class="bob" style="color:#d71f30;animation-delay:-2s"><use href="#fish" x="1380" y="790" transform="translate(1380 790) scale(.8) translate(-1380 -790)"/></g>
+    <g transform="translate(1180 800)"><g class="bob" style="animation-delay:-.5s"><circle r="52" fill="none" stroke="#fff" stroke-width="28"/><circle r="52" fill="none" stroke="#d71f30" stroke-width="28" stroke-dasharray="40.8 40.8"/></g></g>
+    <path d="M1530 760l18 42 46 2-36 28 14 44-42-26-40 26 14-44-36-28 46-2z" fill="#f08a24" stroke="#fff6e6" stroke-width="5"/>
+    <path d="M60 860a60 60 0 01120 0z" fill="#f4a08a" stroke="#fff6e6" stroke-width="5"/>
+  </svg>
+  <canvas class="fx" id="fx"></canvas>
+  <div class="tools"><button class="chip" id="fs" type="button">Skrin penuh</button></div>
+
+  <main>
+    <div class="badge">
+      <svg viewBox="-100 -100 200 200" aria-hidden="true"><polygon id="star" fill="#d71f30" stroke="#fff6e6" stroke-width="6"/><circle r="70" fill="none" stroke="#fff6e6" stroke-width="2" stroke-dasharray="3 6"/></svg>
+      <p><span class="k">MALAM</span><span class="d">SABTU</span><span class="m">7.30 malam</span></p>
+    </div>
+    <div class="title">
+      <h1><span class="a">Anugerah Malam</span><span class="b">Citra</span></h1>
+      <div class="ribbon">Hari Keluarga Selamat Legend 2026</div>
+    </div>
+    <div class="card">
+      <span class="tag">TEMPAT</span>
+      <h2>Pentas Utama</h2><p>Dewan Kg Sayang Resort, Sedili</p>
+      <hr>
+      <span class="tag">MASA</span>
+      <h2>7.30 – 11.00 malam</h2><p>Sabtu, 6 Disember 2026</p>
+    </div>
+    <nav class="slots" aria-label="Aktiviti malam">
+      <button class="slot" type="button" data-go="video">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="12" width="38" height="28" rx="3" fill="#d71f30"/><path d="M5 12l6-7h7l-6 7zm13 0l6-7h7l-6 7zm13 0l6-7h6v7z" fill="#3a1a12"/><path d="M20 19v14l11-7z" fill="#fff6e6"/></svg>
+        <b>Tayangan Video</b><small>Video setiap keluarga</small>
+      </button>
+      <button class="slot" type="button" data-go="kumpulan">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10a10 10 0 01-20 0z" fill="#f6a623"/><path d="M14 9H7v4a8 8 0 008 8M34 9h7v4a8 8 0 01-8 8" fill="none" stroke="#f6a623" stroke-width="3"/><rect x="21" y="25" width="6" height="9" fill="#c77a10"/><rect x="13" y="34" width="22" height="8" fill="#d71f30"/></svg>
+        <b>Kategori Kumpulan</b><small>2 anugerah</small>
+      </button>
+      <button class="slot" type="button" data-go="individu">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36L4 14l11 9 9-15 9 15 11-9-2 22z" fill="#f6a623" stroke="#c77a10" stroke-width="1.5"/><rect x="6" y="36" width="36" height="6" fill="#d71f30"/><circle cx="24" cy="27" r="3.5" fill="#d71f30"/><circle cx="14" cy="30" r="2.5" fill="#4fa8c2"/><circle cx="34" cy="30" r="2.5" fill="#4fa8c2"/></svg>
+        <b>Kategori Individu</b><small>4 anugerah</small>
+      </button>
+      <a class="slot" href="https://qrbertuah.ajamlab.my" target="_blank" rel="noopener">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="20" width="34" height="22" fill="#d71f30"/><rect x="5" y="14" width="38" height="8" fill="#e8434f"/><rect x="21" y="14" width="6" height="28" fill="#f6a623"/><path d="M24 14c-4-8-13-8-11-2 1 3 7 2 11 2zm0 0c4-8 13-8 11-2-1 3-7 2-11 2z" fill="none" stroke="#f6a623" stroke-width="3"/></svg>
+        <b>Cabutan Bertuah</b><small>Buka qrbertuah.ajamlab.my</small>
+      </a>
+    </nav>
+  </main>
+  <div class="note">Design fasa 1 · kad video ialah contoh</div>
+</div>
+
+<div class="layer" id="layer" role="dialog" aria-modal="true" aria-label="Paparan aktiviti">
+  <div class="bar"><button class="chip" id="back" type="button">← Kembali</button><button class="chip" id="home" type="button">Utama</button></div>
+  <div id="view"></div>
+</div>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+/* starburst, sun rays, fairy bulbs */
+const pts=[];for(let i=0;i<32;i++){const r=i%2?78:96,a=i/32*Math.PI*2;pts.push((r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1))}
+document.getElementById('star').setAttribute('points',pts.join(' '));
+const rays=document.getElementById('rays');
+for(let i=0;i<18;i++){const p=document.createElementNS(NS,'path');p.setAttribute('d','M-14-150L0-215L14-150z');p.setAttribute('fill',i%2?'#f6a623':'#ffc94d');p.setAttribute('transform','rotate('+i*20+')');rays.appendChild(p)}
+const bulbs=document.getElementById('bulbs'),BC=['#ffd36b','#d71f30','#4fa8c2','#fff6e6','#f08a24'];
+for(let i=0;i<24;i++){const x=i*70+10,y=40+Math.abs(Math.sin((x+20)/440*Math.PI))*55;const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y+8);c.setAttribute('r',8);c.setAttribute('fill',BC[i%5]);c.setAttribute('class','bulb');c.style.animationDelay=(-(i%5)*.32)+'s';bulbs.appendChild(c)}
+
+const CATS={
+  kumpulan:{name:'Kategori Kumpulan',items:['Video Keluarga Terbaik','Pakaian Keluarga Bertema Terbaik']},
+  individu:{name:'Kategori Individu',items:['Terpaling Mengikut Tema','Terpaling Sporting','Terpaling Lawak','Terpaling Havoc']}
+};
+const VIDS=[1,2,3,4,5,6,7,8].map(n=>({t:'Video Keluarga '+n,d:'contoh'}));
+const TH=[['#4fa8c2','#a9dfe2'],['#f6a623','#ffd36b'],['#d71f30','#f4a08a'],['#2a6fa3','#4fa8c2']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#d71f30"/></svg>';
+const BURST='<svg class="burst" viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="'+Array.from({length:24},(_,i)=>{const r=i%2?32:48,a=i/24*6.283;return (r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)}).join(' ')+'" fill="#f6a623" stroke="#fff6e6" stroke-width="4"/><path d="M0-18l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#d71f30"/></svg>';
+const PLAY='<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#fff6e6" stroke="#d71f30" stroke-width="3"/><path d="M22 17v20l16-10z" fill="#d71f30"/></svg>';
+
+const layer=document.getElementById('layer'),view=document.getElementById('view');
+let stack=[],blobUrl=null;
+function render(s){
+  if(s.v==='list'){
+    const c=CATS[s.k];
+    view.innerHTML='<div class="panel"><p class="kick">'+esc(c.name)+'</p><div class="list">'+c.items.map((it,i)=>'<button class="cat" type="button" data-i="'+i+'">'+STAR+'<span>'+esc(it)+'</span></button>').join('')+'</div></div>';
+  }else if(s.v==='reveal'){
+    view.innerHTML='<div class="panel reveal">'+BURST+'<p class="kick" style="margin:0">'+esc(CATS[s.k].name)+'</p><h2 class="big">'+esc(CATS[s.k].items[s.i])+'</h2></div>';
+    burst();
+  }else if(s.v==='video'){
+    view.innerHTML='<div class="panel"><p class="kick">Tayangan Video Keluarga</p><div class="vids">'+VIDS.map((v,i)=>{const h=TH[i%4];return '<button class="vid" type="button" data-i="'+i+'"><div class="thumb" style="background:linear-gradient(135deg,'+h[0]+','+h[1]+')">'+PLAY+'</div><div class="cap">'+esc(v.t)+'<small>'+esc(v.d)+'</small></div></button>'}).join('')+'</div></div>';
+  }else if(s.v==='play'){
+    view.innerHTML='<div class="player"><p class="kick" style="margin:0">'+esc(VIDS[s.i].t)+'</p><div class="pick" id="pick"><p style="margin:0;max-width:34em">Dalam versi akhir video ni terus main dari folder kau. Untuk cuba sekarang, pilih satu fail video dari komputer. Ia main dalam pelayar ini sahaja, tiada apa dimuat naik.</p><label>Pilih video<input type="file" id="file" accept="video/*"></label></div></div>';
+  }
+}
+function freeBlob(){if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
+function show(){if(!stack.length){layer.classList.remove('show');view.innerHTML='';freeBlob();return}layer.classList.add('show');render(stack[stack.length-1])}
+function push(s){stack.push(s);show()}
+function pop(){freeBlob();stack.pop();show()}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;push(g==='video'?{v:'video'}:{v:'list',k:g})}));
+view.addEventListener('click',e=>{
+  const top=stack[stack.length-1];if(!top)return;
+  const cat=e.target.closest('.cat');if(cat&&top.v==='list'){push({v:'reveal',k:top.k,i:+cat.dataset.i});return}
+  const vid=e.target.closest('.vid');if(vid&&top.v==='video')push({v:'play',i:+vid.dataset.i});
+});
+view.addEventListener('change',e=>{
+  if(e.target.id!=='file'||!e.target.files[0])return;
+  freeBlob();blobUrl=URL.createObjectURL(e.target.files[0]);
+  const v=document.createElement('video');v.src=blobUrl;v.controls=true;v.autoplay=true;v.playsInline=true;
+  document.getElementById('pick').replaceWith(v);v.play().catch(()=>{});
+});
+document.getElementById('back').addEventListener('click',pop);
+document.getElementById('home').addEventListener('click',()=>{freeBlob();stack=[];show()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length)pop()});
+document.getElementById('fs').addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(err){}});
+
+/* twinkling sparkles + reveal burst */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx=document.getElementById('fx'),g=fx.getContext('2d');
+let W=0,H=0,seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const sp=[],parts=[];
+function size(){const r=devicePixelRatio||1;W=fx.clientWidth;H=fx.clientHeight;fx.width=W*r;fx.height=H*r;g.setTransform(r,0,0,r,0,0)}
+const ro=new ResizeObserver(size);ro.observe(fx);size();
+for(let i=0;i<34;i++)sp.push({x:rnd(),y:rnd()*.72,r:2+rnd()*4,p:rnd()*6.3,s:.5+rnd()*1.4});
+const CC=['#d71f30','#f6a623','#4fa8c2','#ffd36b','#fff6e6'];
+function spark(x,y,r,a,c){g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.moveTo(x,y-r*2.4);g.quadraticCurveTo(x,y,x+r*2.4,y);g.quadraticCurveTo(x,y,x,y+r*2.4);g.quadraticCurveTo(x,y,x-r*2.4,y);g.quadraticCurveTo(x,y,x,y-r*2.4);g.fill()}
+function burst(){if(RM)return;for(let i=0;i<150;i++){const a=rnd()*6.283,v=3+rnd()*9;parts.push({x:W/2,y:H*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,l:1,c:CC[i%5],r:2+rnd()*3.5})}}
+let t=0;
+function frame(){
+  t+=.016;g.clearRect(0,0,W,H);
+  const top=layer.classList.contains('show');
+  if(!top)for(const s of sp){const a=.25+.75*Math.abs(Math.sin(t*s.s+s.p));spark(s.x*W,s.y*H,s.r*(.6+.4*a),a,'#f6c94e')}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.vx*=.985;p.l-=.011;if(p.l<=0){parts.splice(i,1);continue}spark(p.x,p.y,p.r,p.l,p.c)}
+  g.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+fx.style.zIndex=1;
+if(!RM)frame();
+/* burst canvas must sit above the overlay while a title is revealed */
+const bx=fx;new MutationObserver(()=>{bx.style.position=layer.classList.contains('show')?'fixed':'absolute';bx.style.zIndex=layer.classList.contains('show')?22:1}).observe(layer,{attributes:true,attributeFilter:['class']});
+}
+</script>
+</body>
+</html>
