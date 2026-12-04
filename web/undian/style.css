@@ -1,0 +1,28 @@
+@font-face{font-family:Anton;src:url(/vendor/fonts/anton-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alfa Slab One";src:url(/vendor/fonts/alfa-slab-one-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Poppins;font-weight:500;src:url(/vendor/fonts/poppins-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Poppins;font-weight:600;src:url(/vendor/fonts/poppins-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Poppins;font-weight:800;src:url(/vendor/fonts/poppins-800.woff2) format("woff2");font-display:swap}
+/* Same look as the Malam Citra banner: cream grid paper, banner red, slab titles. Moving circuit lines (red) behind. */
+:root{color-scheme:light;--paper:#fbe8cc;--paper2:#fff6e6;--red:#d71f30;--redd:#8e0f1c;--ink:#3a1a12;--sun:#f6a623}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:500 16px/1.5 Poppins,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.paper{background:linear-gradient(rgba(214,160,110,.16) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(214,160,110,.16) 1px,transparent 1px) 0 0/44px 44px,radial-gradient(ellipse 60% 50% at 50% 35%,#fff6e6,#f8d9b8)}
+.lines{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ln{position:absolute;background:rgba(215,31,48,.14);overflow:hidden}
+.ln.h{height:2px}.ln.v{width:2px}
+.ln::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--red) 50%,transparent) no-repeat;background-size:30% 100%;animation:runh 5s linear infinite;animation-delay:inherit}
+.ln.v::after{background:linear-gradient(180deg,transparent,var(--red) 50%,transparent) no-repeat;background-size:100% 30%;animation-name:runv}
+@keyframes runh{from{background-position:-50% 0}to{background-position:150% 0}}
+@keyframes runv{from{background-position:0 -50%}to{background-position:0 150%}}
+.nd{position:absolute;width:10px;height:10px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(215,31,48,.18);animation:pls 2.4s ease-in-out infinite}
+@keyframes pls{50%{transform:scale(1.5);opacity:.5}}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;animation:pls 1.3s ease-in-out infinite}
+.ribbon{margin:0;padding:14px 40px;font:400 clamp(30px,5.4vw,64px)/1.05 "Alfa Slab One",serif;color:var(--paper2);background:var(--red);box-shadow:8px 9px 0 var(--redd);transform:rotate(-2deg);outline:2px dashed rgba(255,246,230,.8);outline-offset:-9px;text-wrap:balance}
+.chip{min-height:44px;display:inline-flex;align-items:center;padding:0 20px;background:var(--paper2);border:2px solid var(--red);box-shadow:4px 5px 0 var(--red);font-weight:800;color:var(--red);text-decoration:none}
+.chip:hover,.chip:focus-visible{background:var(--red);color:var(--paper2);outline:none}
+.toast{position:fixed;left:50%;top:18px;z-index:50;transform:translateX(-50%);padding:10px 20px;background:var(--ink);color:var(--paper2);font-weight:600;box-shadow:4px 5px 0 var(--red);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

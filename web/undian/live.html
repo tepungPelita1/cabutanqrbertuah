@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live · Undian Video Terbaik</title>
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{height:100%;overflow:hidden;background:#f6d2ad}
+.fit{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;padding:40px 64px;display:flex;flex-direction:column;gap:30px;transform-origin:center;transform:translate(-50%,-50%);background:linear-gradient(rgba(214,160,110,.16) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(214,160,110,.16) 1px,transparent 1px) 0 0/48px 48px,radial-gradient(ellipse 55% 55% at 35% 55%,#fff6e6,#f6d2ad)}
+.stage .nd{width:12px;height:12px}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:30px}
+header .l{display:flex;align-items:center;gap:28px}
+.ribbon{font-size:54px;padding:14px 38px;transform:rotate(-1.5deg)}
+.live{display:inline-flex;align-items:center;gap:12px;padding:10px 20px;background:var(--red);color:var(--paper2);font-weight:800;font-size:20px;letter-spacing:.12em;box-shadow:4px 5px 0 var(--redd)}
+.live.off{background:#6b3a2c}
+.live .dot{width:14px;height:14px}
+.tot{display:flex;align-items:center;gap:18px;padding:12px 26px;background:var(--paper2);border:2px dashed var(--red);outline:6px solid var(--paper2);box-shadow:8px 9px 0 var(--red)}
+.tot span{font-weight:800;font-size:18px;line-height:1.2;text-align:right}
+.tot b{font:400 72px/1 Anton,Impact,sans-serif;color:var(--red);min-width:110px;text-align:center;display:inline-block}
+.bump{animation:bump .5s ease-out}
+@keyframes bump{40%{transform:scale(1.15)}}
+.main{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:56px;min-height:0}
+.podium{display:flex;align-items:flex-end;justify-content:center;padding-bottom:20px}
+.pl{width:330px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.trophy{width:64px;height:64px;visibility:hidden}
+.pl.p1 .trophy{visibility:visible}
+.av{width:150px;height:150px;border-radius:50%;overflow:hidden;border:6px solid var(--paper2);box-shadow:0 0 0 4px var(--red),6px 8px 0 4px var(--redd);background:var(--ink)}
+.pl.p1 .av{width:190px;height:190px}
+.av img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s}
+.hide .av img{opacity:0}
+.pn{font:400 26px/1.15 "Alfa Slab One",serif;color:var(--red);text-align:center;max-width:310px;min-height:60px;display:flex;align-items:center;justify-content:center}
+.pv{padding:6px 18px;background:var(--paper2);border:2px solid var(--red);font-weight:800;font-size:22px}
+.blk{width:100%;display:grid;place-items:center;background:var(--paper2);border:3px solid var(--red);box-shadow:inset 0 14px 0 rgba(255,255,255,.22),8px 0 0 var(--redd);font:400 120px/1 Anton,Impact,sans-serif;color:var(--red)}
+.p1 .blk{height:300px;background:var(--red);color:var(--paper2)}.p2 .blk{height:215px}.p3 .blk{height:160px}
+.card{padding:26px 28px;background:var(--paper2);border:2px dashed var(--red);outline:6px solid var(--paper2);box-shadow:10px 12px 0 var(--red);display:flex;flex-direction:column;gap:20px}
+.card h2{margin:0;font:400 26px/1.1 "Alfa Slab One",serif;color:var(--red)}
+.row .t{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:18px;margin-bottom:8px}
+.row .t span+span{color:var(--red)}
+.track{height:22px;background:#f4dcc0;border:2px solid var(--red)}
+.fill{height:100%;width:0;background:repeating-linear-gradient(135deg,#d71f30 0 14px,#c01a2a 14px 28px);transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.ago{margin:0;font-weight:600;font-size:15px;color:#6b3a2c}
+aside{display:flex;flex-direction:column;gap:30px;min-height:0}
+.scan{display:flex;gap:24px;align-items:center}
+.qr{width:200px;height:200px;flex:none;background:var(--paper2);border:3px solid var(--red);padding:6px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:14px;color:var(--redd)}
+.qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.scan .tag{align-self:flex-start;padding:4px 12px;background:var(--red);color:var(--paper2);font-weight:800;font-size:15px;letter-spacing:.08em}
+.scan .big{font:400 30px/1.15 "Alfa Slab One",serif;color:var(--red)}
+.scan .url{font-weight:800;font-size:20px}
+.gear{position:absolute;right:16px;bottom:14px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.gear>button{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;opacity:.25}
+.gear>button:hover,.gear>button[aria-expanded=true]{opacity:1}
+.menu{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--paper2);border:2px solid var(--red);box-shadow:4px 5px 0 var(--redd)}
+.menu button{min-height:44px;padding:0 20px;font-weight:800;font-size:14px;border:2px solid var(--red);background:var(--paper2);color:var(--red);cursor:pointer}
+.menu button.pri{background:var(--red);color:var(--paper2)}
+.menu small{font-weight:600;color:#6b3a2c;text-align:center}
+.net{position:absolute;left:64px;bottom:14px;font-weight:800;font-size:14px;color:var(--redd)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="fit">
+<div class="stage" id="stage">
+  <div class="lines" aria-hidden="true">
+    <div class="ln h" style="top:170px;left:0;width:640px"></div>
+    <div class="ln v" style="top:170px;left:640px;height:300px;animation-delay:.9s"></div>
+    <div class="ln h" style="top:470px;left:120px;width:520px;animation-delay:1.8s"></div>
+    <div class="ln v" style="top:0;left:96px;height:1080px;animation-delay:2.4s"></div>
+    <div class="ln h" style="top:300px;left:900px;width:340px;animation-delay:.5s"></div>
+    <div class="ln v" style="top:300px;left:1240px;height:600px;animation-delay:1.4s"></div>
+    <div class="ln h" style="bottom:70px;left:0;width:1240px;animation-delay:3s"></div>
+    <div class="ln v" style="top:120px;right:40px;height:960px;animation-delay:3.5s"></div>
+    <div class="nd" style="top:170px;left:640px"></div>
+    <div class="nd" style="top:900px;left:1240px;animation-delay:1s"></div>
+    <div class="nd" style="top:470px;left:120px;animation-delay:1.7s"></div>
+  </div>
+
+  <header>
+    <div class="l">
+      <h1 class="ribbon">Undian Video Terbaik</h1>
+      <div class="live off" id="live"><span class="dot"></span><span id="liveTxt">MENYAMBUNG…</span></div>
+    </div>
+    <div class="tot"><span>Jumlah<br>undi</span><b id="total">0</b></div>
+  </header>
+
+  <div class="main">
+    <section class="podium" id="podium" aria-label="Podium">
+      <div class="pl p2"><svg class="trophy" aria-hidden="true"></svg><div class="av"><img alt=""></div><div class="pn"></div><div class="pv"></div><div class="blk">2</div></div>
+      <div class="pl p1"><svg class="trophy" viewBox="0 0 24 24" fill="#f6a623" stroke="#8e0f1c" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0V3z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none"/><path d="M10 13.5h4l.5 3.5h-5z"/><rect x="7.5" y="17" width="9" height="3.5" rx=".6"/></svg><div class="av"><img alt=""></div><div class="pn"></div><div class="pv"></div><div class="blk">1</div></div>
+      <div class="pl p3"><svg class="trophy" aria-hidden="true"></svg><div class="av"><img alt=""></div><div class="pn"></div><div class="pv"></div><div class="blk">3</div></div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>Kiraan langsung</h2>
+        <div id="rows"></div>
+        <p class="ago" id="ago">Belum ada undi</p>
+      </div>
+      <div class="scan">
+        <div class="qr"><img src="qr.svg" alt="Kod QR ke halaman undian" onerror="this.replaceWith('qrbertuah.ajamlab.my/undian')"></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span class="tag">IMBAS UNTUK MENGUNDI</span>
+          <span class="big">Satu telefon,<br>satu undi</span>
+          <span class="url">qrbertuah.ajamlab.my/undian</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="net" id="net" hidden>Sambungan terputus, cuba semula…</div>
+
+  <div class="gear" id="gear" hidden>
+    <div class="menu" id="menu" hidden>
+      <button class="pri" id="bOpen">Buka undian</button>
+      <button id="bHide">Sembunyi keputusan</button>
+      <button id="bReset">Kosongkan undi</button>
+      <small>Admin</small>
+    </div>
+    <button id="bGear" aria-label="Kawalan admin" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8e0f1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const IMG = ["thumbs/1.jpg", "thumbs/2.jpg", "thumbs/3.jpg"];
+const $ = id => document.getElementById(id);
+const KEY_STORE = "qr-bertuah-admin-key";              // same admin key (and same browser storage) as the cabutan
+const params = new URLSearchParams(location.search);
+if (params.get("admin")) {
+  localStorage.setItem(KEY_STORE, params.get("admin"));
+  params.delete("admin");
+  history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
+}
+let adminKey = localStorage.getItem(KEY_STORE);
+let S = null, offset = 0, ws = null, lastTotal = -1;
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 3200); }
+
+// scale the 1920x1080 stage to any screen
+function fit() { $("stage").style.transform = "translate(-50%,-50%) scale(" + Math.min(innerWidth / 1920, innerHeight / 1080) + ")"; }
+addEventListener("resize", fit); fit();
+
+function render() {
+  if (!S) return;
+  const { families, counts, total, hide, open } = S;
+  const hidden = hide || !counts;
+  const pc = n => total ? Math.round(n / total * 100) : 0;
+  // while hidden keep the fixed family order, so neither the podium nor the bars give the ranking away
+  const ranked = families.map((name, i) => ({ name, i, n: counts && !hidden ? counts[i] : 0 })).sort((a, b) => b.n - a.n || a.i - b.i);
+  $("podium").classList.toggle("hide", hidden);
+  [[".p1", 0], [".p2", 1], [".p3", 2]].forEach(([sel, k]) => {
+    const el = document.querySelector(sel), f = ranked[k];
+    el.querySelector("img").src = IMG[f.i];
+    el.querySelector("img").alt = hidden ? "" : f.name;
+    el.querySelector(".pn").textContent = hidden ? "?" : f.name;
+    el.querySelector(".pv").textContent = hidden ? "— undi" : f.n + " undi · " + pc(f.n) + "%";
+  });
+  $("rows").innerHTML = "";
+  ranked.forEach(f => {
+    const r = document.createElement("div"); r.className = "row"; r.style.marginBottom = "18px";
+    r.innerHTML = '<div class="t"><span></span><span></span></div><div class="track"><div class="fill"></div></div>';
+    r.querySelector(".t span").textContent = f.name;
+    r.querySelector(".t span+span").textContent = hidden ? "—" : f.n + " (" + pc(f.n) + "%)";
+    $("rows").append(r);
+    requestAnimationFrame(() => { r.querySelector(".fill").style.width = (hidden ? 0 : pc(f.n)) + "%"; });
+  });
+  const t = $("total");
+  t.textContent = total;
+  if (lastTotal >= 0 && total > lastTotal) { t.classList.remove("bump"); void t.offsetWidth; t.classList.add("bump"); }
+  lastTotal = total;
+  $("live").classList.toggle("off", !open);
+  $("liveTxt").textContent = open ? "LIVE · UNDIAN DIBUKA" : "UNDIAN DITUTUP";
+  $("bOpen").textContent = open ? "Tutup undian" : "Buka undian";
+  $("bHide").textContent = hide ? "Tunjuk keputusan" : "Sembunyi keputusan";
+  tickAgo();
+}
+
+function tickAgo() {
+  if (!S) return;
+  if (!S.last) { $("ago").textContent = "Belum ada undi"; return; }
+  const s = Math.max(0, Math.round((Date.now() + offset - S.last) / 1000));
+  $("ago").textContent = "Undi terakhir masuk " + (s < 3 ? "baru sahaja" : s < 60 ? s + " saat lalu" : Math.floor(s / 60) + " minit lalu");
+}
+setInterval(tickAgo, 1000);
+
+function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+function connect() {
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/undian/ws");
+  ws.onopen = () => { $("net").hidden = true; send({ t: "hello", key: adminKey || undefined }); };
+  ws.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.t === "welcome") {
+      $("gear").hidden = m.role !== "admin";
+      if (m.badKey) { localStorage.removeItem(KEY_STORE); adminKey = null; toast("Kunci admin salah. Anda masuk sebagai penonton."); }
+    } else if (m.t === "state") { offset = m.now - Date.now(); S = m.s; render(); }
+    else if (m.t === "err") toast(m.msg);
+  };
+  ws.onclose = () => { $("net").hidden = false; $("live").classList.add("off"); $("liveTxt").textContent = "MENYAMBUNG…"; setTimeout(connect, 2000); };
+}
+connect();
+
+$("bGear").addEventListener("click", () => { const m = $("menu"); m.hidden = !m.hidden; $("bGear").setAttribute("aria-expanded", !m.hidden); });
+$("bOpen").addEventListener("click", () => S && send({ t: "open", v: !S.open }));
+$("bHide").addEventListener("click", () => S && send({ t: "hide", v: !S.hide }));
+$("bReset").addEventListener("click", () => { if (confirm("Kosongkan SEMUA undi? Semua telefon boleh mengundi semula.")) send({ t: "reset" }); });
+</script>
+</body>
+</html>

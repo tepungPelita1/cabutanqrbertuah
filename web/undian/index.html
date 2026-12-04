@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undian Video Terbaik · Malam Citra</title>
+<meta name="theme-color" content="#d71f30">
+<link rel="preload" href="/vendor/fonts/alfa-slab-one-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+.page{position:relative;min-height:100vh;overflow:hidden}
+.wrap{position:relative;max-width:1100px;margin:0 auto;padding:22px 20px 150px;display:flex;flex-direction:column;gap:26px}
+.top{display:flex;justify-content:flex-end}
+.status{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;background:var(--paper2);border:2px dashed var(--red);font-weight:800;font-size:14px;letter-spacing:.08em;color:var(--redd)}
+.status.off{border-color:#8a6a5c;color:#6b3a2c}
+header{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+header p{margin:6px 0 0;max-width:560px;font-weight:600;font-size:17px}
+header b{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px 30px;padding-top:10px}
+.vc{position:relative;display:flex;flex-direction:column;padding:12px 12px 18px;text-align:center;cursor:pointer;background:var(--paper2);border:2px dashed var(--red);outline:6px solid var(--paper2);box-shadow:8px 10px 0 var(--red);transition:transform .2s,box-shadow .2s}
+.vc:nth-child(1){transform:rotate(-1.5deg)}.vc:nth-child(2){transform:rotate(1.5deg)}.vc:nth-child(3){transform:rotate(-1deg)}
+.vc:not(:disabled):hover{transform:translateY(-6px)}
+.vc:focus-visible{box-shadow:8px 10px 0 var(--red),0 0 0 10px #4fa8c2;outline-color:#fff}
+.vc.on{box-shadow:10px 12px 0 var(--red),0 0 0 10px var(--red)}
+.vc:disabled{cursor:default}
+.vc.dim{opacity:.55;filter:saturate(.6)}
+.vc .tape{position:absolute;top:-14px;left:50%;width:42%;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(246,200,90,.8)}
+.th{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--ink)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.dur{position:absolute;left:10px;bottom:10px;padding:4px 10px;background:rgba(58,26,18,.78);color:var(--paper2);font-size:13px;font-weight:600}
+.tick{position:absolute;inset:0;display:none;place-items:center;background:rgba(215,31,48,.35)}
+.tick span{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:var(--paper2);border:4px solid var(--red)}
+.vc.on .tick{display:grid}
+.nm{margin-top:14px;font:400 23px/1.15 "Alfa Slab One",serif;color:var(--red)}
+.no{margin-top:4px;font-weight:800;font-size:15px}
+.pk{align-self:center;margin-top:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 22px;font-weight:800;letter-spacing:.04em;border:2px solid var(--red);background:var(--paper2);color:var(--red)}
+.vc.on .pk{background:var(--red);color:var(--paper2)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 20px 18px;background:var(--paper2);border-top:3px solid var(--red);box-shadow:0 -8px 24px rgba(142,15,28,.12)}
+.bar .in{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.bar p{margin:0;font-weight:600}
+.send{min-height:52px;padding:0 34px;font:400 20px/1 "Alfa Slab One",serif;color:var(--paper2);background:var(--red);border:0;box-shadow:5px 6px 0 var(--redd);cursor:pointer}
+.send:disabled{background:#c9a58f;box-shadow:5px 6px 0 #a5826f;cursor:not-allowed}
+.done{justify-content:center!important;text-align:center}
+.done strong{font:400 20px/1.3 "Alfa Slab One",serif;color:var(--red)}
+.done p{width:100%;font-size:14px}
+@media(max-width:520px){.send{width:100%}.wrap{padding-inline:22px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="page paper">
+  <div class="lines" aria-hidden="true">
+    <div class="ln h" style="top:132px;left:0;width:38%"></div>
+    <div class="ln v" style="top:132px;left:38%;height:260px;animation-delay:.8s"></div>
+    <div class="ln h" style="top:392px;left:4%;width:34%;animation-delay:1.6s"></div>
+    <div class="ln h" style="top:220px;right:0;width:30%;animation-delay:.4s"></div>
+    <div class="ln v" style="top:220px;right:30%;height:420px;animation-delay:1.2s"></div>
+    <div class="ln h" style="top:640px;right:6%;width:24%;animation-delay:2.1s"></div>
+    <div class="ln v" style="top:0;left:12%;height:70%;animation-delay:2.6s"></div>
+    <div class="ln v" style="top:30%;right:9%;height:70%;animation-delay:3.1s"></div>
+    <div class="ln h" style="bottom:140px;left:0;width:55%;animation-delay:3.6s"></div>
+    <div class="nd" style="top:132px;left:38%"></div>
+    <div class="nd" style="top:640px;right:30%;animation-delay:1s"></div>
+  </div>
+
+  <main class="wrap">
+    <div class="top"><div class="status off" id="status"><span class="dot"></span><span id="statusTxt">MEMUATKAN…</span></div></div>
+    <header>
+      <h1 class="ribbon">Undian Video Terbaik</h1>
+      <p>Pilih <b>satu</b> video keluarga yang paling anda suka malam ini. Satu telefon, satu undi.</p>
+    </header>
+    <div class="grid" id="grid">
+      <button class="vc" data-f="0" aria-pressed="false"><span class="tape" aria-hidden="true"></span><span class="th"><img src="thumbs/1.jpg" alt="Babak dari video Keluarga Cik Eng" width="640" height="360"><span class="dur">1:07</span><span class="tick" aria-hidden="true"><span><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#d71f30" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></span><span class="nm">Keluarga Cik Eng</span><span class="no">1 / 3</span><span class="pk">Pilih video ini</span></button>
+      <button class="vc" data-f="1" aria-pressed="false"><span class="tape" aria-hidden="true"></span><span class="th"><img src="thumbs/2.jpg" alt="Babak dari video Keluarga Wak Kong" width="640" height="360"><span class="dur">3:01</span><span class="tick" aria-hidden="true"><span><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#d71f30" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></span><span class="nm">Keluarga Wak Kong</span><span class="no">2 / 3</span><span class="pk">Pilih video ini</span></button>
+      <button class="vc" data-f="2" aria-pressed="false"><span class="tape" aria-hidden="true"></span><span class="th"><img src="thumbs/3.jpg" alt="Babak dari video Keluarga Wak Nong dan Wak Umar" width="640" height="360"><span class="dur">0:56</span><span class="tick" aria-hidden="true"><span><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#d71f30" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></span><span class="nm">Keluarga Wak Nong dan Wak Umar</span><span class="no">3 / 3</span><span class="pk">Pilih video ini</span></button>
+    </div>
+  </main>
+
+  <div class="bar" aria-live="polite">
+    <div class="in" id="pickBar"><p id="pickLine">Tekan satu video di atas untuk memilih.</p><button class="send" id="send" disabled>Hantar Undi</button></div>
+    <div class="in done" id="doneBar" hidden>
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d71f30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
+      <strong id="doneTxt">Terima kasih!</strong>
+      <p>Keputusan akan dipaparkan di skrin besar.</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const NAMES = ["Keluarga Cik Eng", "Keluarga Wak Kong", "Keluarga Wak Nong dan Wak Umar"];
+const DKEY = "undian-device";
+let device = localStorage.getItem(DKEY);
+if (!device) {
+  device = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join(""));
+  localStorage.setItem(DKEY, device);
+}
+const $ = id => document.getElementById(id);
+const cards = [...document.querySelectorAll(".vc")];
+let open = false, voted = null, picked = null, busy = false;
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 3200); }
+
+function render() {
+  const sel = voted ?? picked;
+  cards.forEach((c, i) => {
+    const on = sel === i;
+    c.classList.toggle("on", on);
+    c.classList.toggle("dim", voted !== null && !on || (!open && voted === null));
+    c.setAttribute("aria-pressed", on);
+    c.disabled = voted !== null || !open;
+    c.querySelector(".pk").textContent = voted === i ? "Undi anda" : on ? "Pilihan anda" : "Pilih video ini";
+  });
+  const st = $("status");
+  st.classList.toggle("off", !open);
+  $("statusTxt").textContent = open ? "UNDIAN DIBUKA" : "UNDIAN DITUTUP";
+  $("pickBar").hidden = voted !== null;
+  $("doneBar").hidden = voted === null;
+  if (voted !== null) $("doneTxt").textContent = "Terima kasih! Undi anda untuk " + NAMES[voted] + " sudah diterima.";
+  $("pickLine").textContent = !open ? "Undian belum dibuka. Tunggu pengumuman, halaman ini akan dikemas kini sendiri."
+    : picked !== null ? "Pilihan anda: " + NAMES[picked] : "Tekan satu video di atas untuk memilih.";
+  $("send").disabled = !open || picked === null || busy;
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("/undian/api/state?d=" + encodeURIComponent(device), { cache: "no-store" });
+    const j = await r.json();
+    open = !!j.open; voted = j.voted ?? null;
+    if (!open && voted === null) picked = null;
+  } catch { /* offline: keep the last state */ }
+  render();
+}
+
+cards.forEach((c, i) => c.addEventListener("click", () => { if (open && voted === null) { picked = i; render(); } }));
+
+$("send").addEventListener("click", async () => {
+  if (picked === null || busy) return;
+  busy = true; render();
+  try {
+    const r = await fetch("/undian/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: device, f: picked }) });
+    const j = await r.json();
+    if (j.ok) voted = j.voted;
+    else if (j.err === "voted") { voted = j.voted; toast("Telefon ini sudah mengundi."); }
+    else if (j.err === "closed") { open = false; toast("Maaf, undian sudah ditutup."); }
+    else toast("Tak berjaya. Cuba lagi.");
+  } catch { toast("Tiada sambungan internet. Cuba lagi."); }
+  busy = false; render();
+});
+
+refresh();
+setInterval(() => { if (voted === null && !document.hidden) refresh(); }, 8000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && voted === null) refresh(); });
+</script>
+</body>
+</html>

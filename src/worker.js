@@ -3,6 +3,7 @@
 // The admin proves itself with ADMIN_KEY (a Cloudflare secret); every admin command is checked here.
 // The random pick happens here, on the server, and the number is only sent out when the card is revealed.
 import { DurableObject } from "cloudflare:workers";
+export { Vote } from "./vote.js";
 
 const NUMBERS = Array.from({ length: 80 }, (_, i) => i + 1); // NO-1 .. NO-80
 const LEAD_MS = 900;     // time between "draw" being sent and the animation starting (network slack)
@@ -14,6 +15,10 @@ export default {
     if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") return new Response("Expected WebSocket", { status: 426 });
       return env.ROOM.getByName("majlis-setempayan-kasih").fetch(request);
+    }
+    // Undian Video Terbaik: vote API + live dashboard socket, all in one "Vote" Durable Object (src/vote.js)
+    if (url.pathname === "/undian/ws" || url.pathname.startsWith("/undian/api/")) {
+      return env.VOTE.getByName("undian-video-terbaik").fetch(request);
     }
     return env.ASSETS.fetch(request);
   },

@@ -88,5 +88,20 @@ npx wrangler dev
 - Admin: `http://localhost:8787/?admin=<ADMIN_KEY dalam .dev.vars>`
 - Penonton: `http://127.0.0.1:8787` (origin lain supaya tak kongsi kunci admin dalam browser yang sama)
 
+## 9. Undian Video Terbaik (`/undian`)
+Worker yang sama, deploy yang sama (`npm run deploy`). Durable Object baru `Vote` (migration `v2`) simpan undi.
+
+| Siapa | Link |
+|---|---|
+| **Penonton (telefon)** | `https://qrbertuah.ajamlab.my/undian` (atau imbas QR di skrin) |
+| **Skrin besar (admin)** | `https://qrbertuah.ajamlab.my/undian/live?admin=KUNCI_RAHSIA` (kunci sama macam cabutan; browser yang dah admin cabutan terus jadi admin) |
+| Skrin tontonan sahaja | `https://qrbertuah.ajamlab.my/undian/live` |
+
+- Undian **mula TUTUP**. Tekan ikon ⚙ kecil di bucu kanan bawah skrin live → **Buka undian**.
+- ⚙ juga ada **Sembunyi keputusan** (podium dan bar jadi "?", susunan tak bocor) dan **Kosongkan undi**.
+- Satu telefon satu undi: setiap browser dapat ID rawak (localStorage). Orang yang padam data browser atau guna browser lain boleh undi lagi; cukup untuk majlis keluarga.
+- Thumbnail: `web/undian/thumbs/1-3.jpg` (screenshot dari video). Kod QR: `web/undian/qr.svg`.
+- Sebelum majlis: buka, undi test dari 1 telefon, kemudian **Kosongkan undi** dan **Tutup undian**.
+
 ## Kos
 Workers + Durable Objects (SQLite) masuk dalam **Workers Free plan** — cukup untuk ratusan penonton satu malam.

@@ -12,3 +12,6 @@ referenxe web/
 malam-citra/videos/*
 !malam-citra/videos/BACA SAYA.txt
 malam-citra/video-asal/
+
+# undian: family screenshots stay on this laptop (deployed, not in git)
+web/undian/thumbs/
