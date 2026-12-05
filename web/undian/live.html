@@ -173,7 +173,8 @@ function render() {
     const rank = 1 + order.filter(o => o.n > f.n).length;      // ties share a rank
     el.style.top = pos * row.step + "px";
     el.classList.toggle("lead", !hidden && top > 0 && f.n === top);
-    el.querySelector(".rk").innerHTML = hidden ? "?" : (rank === 1 && top > 0 ? TROPHY : rank);
+    // no votes yet: no rank to show (otherwise everyone ties at 1)
+    el.querySelector(".rk").innerHTML = hidden ? "?" : !f.n ? "–" : (rank === 1 ? TROPHY : rank);
     // bar length is measured against the leader (leader = full bar); the % beside it is the share of all votes
     el.querySelector(".fill").style.width = (hidden || !top ? 0 : Math.round(f.n / top * 100)) + "%";
     const b = el.querySelector(".vt b");
