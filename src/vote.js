@@ -23,7 +23,8 @@ export const FAMILIES = [
   { name: "Keluarga Cik Eng", thumb: "/undian/thumbs/1.jpg", dur: "1:07" },
   { name: "Keluarga Wak Kong", thumb: "/undian/thumbs/2.jpg", dur: "3:01" },
   { name: "Keluarga Wak Nong", thumb: "/undian/thumbs/3.jpg", dur: "0:56" },
-  { name: "Keluarga Cik Ady", thumb: "/undian/thumbs/4.jpg", dur: "3:47" },
+  { name: "Keluarga Cik Ady", thumb: "/undian/thumbs/4.jpg", dur: "3:46" },
+  { name: "Keluarga Wak Bakri", thumb: "/undian/thumbs/5.jpg", dur: "1:25" },
 ];
 // Thumbnails go out to every page, so only same-site paths ("/...", not "//host") or http(s) URLs are sent.
 // Anything else (javascript:, data:, a bare "thumbs/x.jpg") becomes "" and the page shows no picture.
