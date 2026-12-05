@@ -53,7 +53,8 @@ aside{display:flex;flex-direction:column;gap:26px;padding-top:4px}
 .qrcard .big{font:400 30px/1.15 "Alfa Slab One",serif;color:var(--red)}
 .qrcard .url{font-weight:800;font-size:19px}
 .ago{margin:0;font-weight:700;font-size:18px;color:#6b3a2c;text-align:center}
-.gear{position:absolute;right:16px;bottom:14px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+h1.ribbon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gear{position:fixed;right:16px;bottom:14px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .gear>button{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;opacity:.25}
 .gear>button:hover,.gear>button[aria-expanded=true]{opacity:1}
 .menu{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--paper2);border:2px solid var(--red);box-shadow:4px 5px 0 var(--redd)}
@@ -245,7 +246,7 @@ function showLogin() {
     sessionStorage.setItem(KEY_STORE, k); adminKey = k; input.value = ""; loggingIn = true;
     send({ t: "hello", key: k });
   });
-  $("stage").append(el("div", { className: "gear", id: "loginWrap" }, [form]));
+  document.body.append(el("div", { className: "gear", id: "loginWrap" }, [form]));
   input.focus();
 }
 function removeLogin() { const w = $("loginWrap"); if (w) w.remove(); }
@@ -253,6 +254,16 @@ addEventListener("keydown", e => {
   if ((e.key === "a" || e.key === "A") && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); showLogin(); }
   if (e.key === "Escape") removeLogin();
 });
+// Phones have no A key: open /undian/live#admin, or press and hold the title for a second
+function loginFromHash() { if (location.hash === "#admin") { history.replaceState(null, "", location.pathname + location.search); showLogin(); } }
+addEventListener("hashchange", loginFromHash);
+setTimeout(loginFromHash, 0);
+{
+  const title = document.querySelector("h1.ribbon"); let hold;
+  title.addEventListener("contextmenu", e => e.preventDefault());
+  title.addEventListener("pointerdown", () => { clearTimeout(hold); hold = setTimeout(showLogin, 900); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(t => title.addEventListener(t, () => clearTimeout(hold)));
+}
 
 function buildAdmin(openMenu) {
   if ($("gear")) return;
@@ -265,7 +276,7 @@ function buildAdmin(openMenu) {
   const gear = el("button", { id: "bGear", innerHTML: GEAR_SVG });
   gear.setAttribute("aria-label", "Kawalan admin"); gear.setAttribute("aria-expanded", String(!!openMenu));
   gear.onclick = () => { menu.hidden = !menu.hidden; gear.setAttribute("aria-expanded", String(!menu.hidden)); };
-  $("stage").append(el("div", { className: "gear", id: "gear" }, [menu, gear]));
+  document.body.append(el("div", { className: "gear", id: "gear" }, [menu, gear]));
   if (S) render();
 }
 function removeAdmin() { const g = $("gear"); if (g) g.remove(); }
